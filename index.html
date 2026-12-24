@@ -23,7 +23,7 @@
     --bg: #FAFAFA; --surface: #FFFFFF; --subtle: #F3F3F5; --border: #E7E7EA; --border-2: #D9D9DE;
     --text: #0B0B0F; --muted: #686873; --faint: #9A9AA3;
     --accent: #7C3AED; --accent-2: #6D28D9; --accent-soft: rgba(124,58,237,.09); --accent-line: rgba(124,58,237,.28);
-    --on-accent: #FFFFFF; --gold: #B7791F; --gold-soft: rgba(217,154,18,.12);
+    --on-accent: #FFFFFF; --gold: #B7791F; --gold-soft: rgba(217,154,18,.12); --support: #DB2777;
     --shadow: 0 1px 2px rgba(16,16,24,.04), 0 8px 24px -12px rgba(16,16,24,.12);
     --r: 16px; --r-sm: 10px;
   }
@@ -32,7 +32,7 @@
       --bg: #09090B; --surface: #111114; --subtle: #19191D; --border: #232328; --border-2: #2E2E35;
       --text: #F4F4F6; --muted: #9A9AA6; --faint: #6C6C77;
       --accent: #A78BFA; --accent-2: #C4B5FD; --accent-soft: rgba(167,139,250,.12); --accent-line: rgba(167,139,250,.32);
-      --on-accent: #0B0B0F; --gold: #F2C14E; --gold-soft: rgba(242,193,78,.12);
+      --on-accent: #0B0B0F; --gold: #F2C14E; --gold-soft: rgba(242,193,78,.12); --support: #F472B6;
       --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -16px rgba(0,0,0,.6);
     }
   }
@@ -180,6 +180,7 @@
   .row .val small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
   .row .tag { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; min-width: 44px; text-align: center; }
   .row.me { background: var(--accent-soft); }
+  .row .tag:empty { visibility: hidden; }
   .more { margin-top: 12px; }
   .ups { display: grid; gap: 2px; }
   .up { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 8px; border-radius: 10px; cursor: pointer; }
@@ -188,7 +189,7 @@
   .up small { font-size: 12px; color: var(--muted); }
   .up time { font-size: 12px; color: var(--faint); white-space: nowrap; }
   .lv-sq { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); }
-  .badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .badge { padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: grid; gap: 6px; align-content: start; }
   .badge .bi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); margin-bottom: 6px; }
   .badge .bi svg.i { width: 18px; height: 18px; }
@@ -209,6 +210,37 @@
   .foot a { text-decoration: none; color: var(--muted); }
   .foot a:hover { color: var(--text); }
 
+  /* this month: the VIP race and the chatter of the month */
+  .race-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .row.cut { border-bottom: 1px dashed var(--accent-line); }
+  .row.out { opacity: .55; }
+  .mine-place { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .mine-place b { color: var(--text); }
+  .crown-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; background: var(--gold-soft);
+    border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); margin-bottom: 10px; cursor: pointer; }
+  .crown-row .ava { width: 40px; height: 40px; border-radius: 11px; }
+  .crown-row b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crown-row small { color: var(--muted); font-size: 12px; }
+  .crown-row svg.i { margin-left: auto; color: var(--gold); width: 20px; height: 20px; }
+  /* hall of fame */
+  .fame { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+  .fame-card { padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: grid; gap: 12px; align-content: start; }
+  .fame-card h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .champ { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .champ .ava { width: 36px; height: 36px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+  .champ b { font-weight: 600; }
+  .champ small { display: block; font-size: 12px; color: var(--muted); }
+  .vip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vip-list button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .vip-list button .ava { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
+  .rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .rate { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+  .rate b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  .rate span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .rate.sup b { color: var(--support); }
+  .rate.prize b { color: var(--gold); }
+
   /* profile dialog */
   dialog { width: min(560px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); }
   dialog::backdrop { background: rgba(8,8,12,.45); backdrop-filter: blur(3px); }
@@ -220,7 +252,8 @@
   @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } .bar i { transition: none; } html { scroll-behavior: auto; } }
 
   @media (max-width: 900px) {
-    .hero, .hero.in, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .hero, .hero.in, .grid-2, .race-grid { grid-template-columns: minmax(0, 1fr); }
+    .rates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero { padding-top: 40px; gap: 28px; }
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -248,7 +281,7 @@
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top" aria-label="HUB"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14M7 14l5-5 5 5"/></svg></span><span class="word">HUB</span></a>
-    <nav class="links" aria-label="Sections"><a href="#goal">Goal</a><a href="#leaderboard">Leaderboard</a><a href="#badges">Badges</a><a href="#how">How it works</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#race">This month</a><a href="#leaderboard">Leaderboard</a><a href="#fame">Hall of fame</a><a href="#how">How it works</a></nav>
     <div id="auth"></div>
   </div>
 </header>
@@ -257,6 +290,21 @@
   <section class="wrap hero" id="hero">
     <div id="hero-main"></div>
     <aside class="card goal reveal" id="goal" aria-live="polite"><div class="empty">Loading the community goal...</div></aside>
+  </section>
+
+  <section class="block wrap" id="race">
+    <div class="sec-h"><div><h2 id="race-title">This month</h2><p>Every month the top 5 get VIP for the next month, and the chatter of the month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
+    <div class="race-grid">
+      <div class="card">
+        <div class="card-h"><div><h3>VIP race</h3><div class="sub">All XP this month. The top 5 get VIP.</div></div></div>
+        <div class="rows" id="race-rows"></div>
+        <div class="mine-place" id="race-mine"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h3>Chatter of the month</h3><div class="sub">XP from chatting only. Wins a gifted sub.</div></div></div>
+        <div id="champ-rows"></div>
+      </div>
+    </div>
   </section>
 
   <section class="block wrap" id="leaderboard">
@@ -274,6 +322,11 @@
     </div>
   </section>
 
+  <section class="block wrap" id="fame">
+    <div class="sec-h"><div><h2>Hall of fame</h2><p>The winners of every month.</p></div></div>
+    <div class="fame" id="fame-grid"></div>
+  </section>
+
   <section class="block wrap" id="badges">
     <div class="sec-h"><div><h2>Badges</h2><p>Earned on their own by chatting during streams.</p></div></div>
     <div class="badges" id="badge-grid"></div>
@@ -286,6 +339,12 @@
       <div class="step"><b>+5 XP</b><span>to both of you when you reply to someone or @ them.</span></div>
       <div class="step"><b>15 XP</b><span>for showing up, plus a streak bonus for streams in a row.</span></div>
       <div class="step"><b>Levels</b><span>Level 2 at 100 XP, 3 at 300, 4 at 600. They never go down.</span></div>
+    </div>
+    <div class="rates">
+      <div class="rate sup"><b>250 XP</b><span>for a sub, a resub or each sub you gift (Tier 2: 500, Tier 3: 1,250).</span></div>
+      <div class="rate sup"><b>50 XP</b><span>per 100 Bits, and per $1 tipped.</span></div>
+      <div class="rate sup"><b>+25%</b><span>more XP from chatting while you're subscribed.</span></div>
+      <div class="rate prize"><b>Monthly</b><span>Top 5 get VIP. The chatter of the month gets a gifted sub.</span></div>
     </div>
     <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
   </section>
@@ -328,6 +387,8 @@
     clock: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/>',
     timer: '<path d="M10 2h4"/><path d="m12 14 3-3"/><path d="M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>',
     star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+    crown: '<path d="M11.6 3.3a.5.5 0 0 1 .8 0l3 5.6a1 1 0 0 0 1.5.3l4.3-3.7a.5.5 0 0 1 .8.5l-2.8 10.3a1 1 0 0 1-1 .7H5.8a1 1 0 0 1-1-.7L2 6a.5.5 0 0 1 .8-.5l4.3 3.7a1 1 0 0 0 1.5-.3z"/><path d="M5 21h14"/>',
+    medal: '<path d="M7.2 2h9.6l-2.4 6.2"/><path d="M11 12 7.2 2"/><path d="m13.6 8.2-2.6-6.2"/><path d="M12 9a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z"/><path d="m12 13 1 2h2l-1.5 1.5.5 2-2-1-2 1 .5-2L9 15h2z"/>',
     trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22"/><path d="M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>',
   };
   function icon(name, cls) {
@@ -345,7 +406,7 @@
   }
 
   // ---------------------------------------------------------------- data (read-only public views)
-  const D = { ok: false, error: false, profiles: [], monthly: [], goals: [], ups: [], sessions: [], seen: {} };
+  const D = { ok: false, error: false, profiles: [], monthly: [], goals: [], ups: [], sessions: [], fame: [], seen: {} };
   const get = (path) => fetch(SUPABASE + path, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   function osloMonth() {
@@ -355,11 +416,13 @@
   function load() {
     return Promise.all([
       get('xp_public_profiles?select=*&order=total_xp.desc,display_name.asc&limit=1000'),
-      get('xp_public_monthly?select=twitch_id,display_name,xp&month=eq.' + osloMonth() + '&order=xp.desc,display_name.asc&limit=100'),
+      get('xp_public_monthly?select=twitch_id,display_name,xp,chat_xp&month=eq.' + osloMonth() + '&order=xp.desc,display_name.asc&limit=100')
+        .catch(() => get('xp_public_monthly?select=twitch_id,display_name,xp&month=eq.' + osloMonth() + '&order=xp.desc,display_name.asc&limit=100')),
       get('xp_public_goals?select=id,title,target,status,created_at,finished_at,current_xp,helpers,helpers_count&order=created_at.desc'),
       get('xp_public_levelups?select=*&order=reached_at.desc&limit=8'),
       get('xp_public_sessions?select=*&order=seq.desc&limit=20'),
-    ]).then(([p, m, g, u, s]) => { Object.assign(D, { ok: true, error: false, profiles: p || [], monthly: m || [], goals: g || [], ups: u || [], sessions: s || [] }); })
+      get('xp_public_hall_of_fame?select=*&order=month.desc,award.asc,rank.asc&limit=300').catch(() => []),
+    ]).then(([p, m, g, u, s, f]) => { Object.assign(D, { ok: true, error: false, profiles: p || [], monthly: m || [], goals: g || [], ups: u || [], sessions: s || [], fame: f || [] }); })
       .catch((e) => { console.error(e); D.error = !D.ok; });
   }
   const byId = (id) => D.profiles.find((p) => p.twitch_id === id);
@@ -416,6 +479,8 @@
     { n: 'Marathon', d: 'Active for 2 hours in one stream', ic: 'timer', v: (p) => +p.longest_blocks, goal: 12 },
     { n: 'Level 10', d: 'Reached level 10 (4,500 XP)', ic: 'star', v: (p) => +p.level, goal: 10 },
     { n: 'Goal helper', d: 'Helped unlock a community goal', ic: 'trophy', v: (p) => +p.goals_helped, goal: 1 },
+    { n: 'Top 5', d: 'Finished a month in the top 5', ic: 'medal', v: (p) => +(p.vip_months || 0), goal: 1 },
+    { n: 'Champion', d: 'Chatter of the month', ic: 'crown', v: (p) => +(p.champion_months || 0), goal: 1 },
   ];
   const has = (b, p) => b.v(p) >= b.goal;
 
@@ -473,7 +538,7 @@
       .forEach(([k, v]) => { const s = el('div', 'stat'); s.append(el('small', null, k), el('b', 'num', v)); st.appendChild(s); });
     // where the XP comes from
     const parts = [['Chatting', +p.xp_chat, 'var(--accent)'], ['Replies', +p.xp_replies, 'color-mix(in srgb, var(--accent) 55%, var(--surface))'],
-      ['Showing up', +p.xp_showing_up, 'var(--gold)']].filter((x) => x[1] > 0);
+      ['Showing up', +p.xp_showing_up, 'var(--gold)'], ['Support', +(p.xp_support || 0), 'var(--support)']].filter((x) => x[1] > 0);
     const sum = parts.reduce((s, x) => s + x[1], 0) || 1;
     const split = el('div', 'split'), leg = el('div', 'legend');
     parts.forEach(([n, v, col]) => {
@@ -625,6 +690,78 @@
       return c;
     }));
   }
+  const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const monthOnly = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
+  const asMonth = (m) => new Date(m + '-15T12:00:00Z');
+  function daysLeft() {
+    const now = new Date(), parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const y = +parts.find((x) => x.type === 'year').value, m = +parts.find((x) => x.type === 'month').value, d = +parts.find((x) => x.type === 'day').value;
+    return new Date(Date.UTC(y, m, 0)).getUTCDate() - d;
+  }
+  function personRow(it, i, extra) {
+    const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '') + (extra || '')); r.tabIndex = 0; r.setAttribute('role', 'button');
+    const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, 'XP'));
+    r.append(el('div', 'rk num', String(i + 1)), ava(it.name), el('div', 'nm', it.name), v, el('div', 'tag', it.tag || ''));
+    r.addEventListener('click', () => openProfile(it.id));
+    r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); });
+    return r;
+  }
+  function renderRace() {
+    const left = daysLeft();
+    $('race-title').textContent = 'This month: ' + monthOnly.format(asMonth(osloMonth()));
+    $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day';
+    const rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows');
+    if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(); mine.textContent = ''; return; }
+    if (!D.monthly.length) {
+      rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.'));
+      champ.replaceChildren(el('div', 'empty', 'No one yet.')); mine.textContent = ''; return;
+    }
+    const list = D.monthly.slice(0, 8);
+    rows.replaceChildren(...list.map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '' }, i, (i === 4 ? ' cut' : '') + (i >= 5 ? ' out' : ''))));
+    mine.textContent = '';
+    if (me) {
+      const at = D.monthly.findIndex((m) => m.twitch_id === me.id);
+      if (at >= 5) { const gap = +D.monthly[4].xp - +D.monthly[at].xp + 1; mine.append('You are ', el('b', null, '#' + (at + 1)), '. ' + nf.format(gap) + ' XP more and you’re in the top 5.'); }
+      else if (at >= 0) mine.append('You are ', el('b', null, '#' + (at + 1)), '. Keep it up to stay in the top 5!');
+      else mine.textContent = 'Chat during a stream to join the race.';
+    }
+    const byChat = D.monthly.filter((m) => +m.chat_xp > 0).slice().sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 5);
+    if (!byChat.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+    const top = byChat[0];
+    const c = el('div', 'crown-row'); c.tabIndex = 0; c.setAttribute('role', 'button');
+    const t = el('div'); t.append(el('b', null, top.display_name), el('small', 'num', nf.format(+top.chat_xp) + ' XP from chatting, leading'));
+    c.append(ava(top.display_name), t, icon('crown')); c.addEventListener('click', () => openProfile(top.twitch_id));
+    const rest = el('div', 'rows');
+    rest.append(...byChat.slice(1).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.chat_xp }, i + 1)));
+    champ.replaceChildren(c, rest);
+  }
+  function renderFame() {
+    const box = $('fame-grid');
+    if (!D.fame.length) {
+      const now = new Date(), next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+      box.replaceChildren(el('div', 'empty', 'The first winners are crowned on ' + dayFmt.format(next) + '.')); return;
+    }
+    const months = [...new Set(D.fame.map((f) => f.month))];
+    box.replaceChildren(...months.map((m) => {
+      const card = el('div', 'fame-card');
+      card.appendChild(el('h3', null, monthLong.format(asMonth(m))));
+      const champ = D.fame.find((f) => f.month === m && f.award === 'champion');
+      if (champ) {
+        const c = el('div', 'champ'); const t = el('div');
+        t.append(el('b', null, champ.display_name), el('small', null, 'Chatter of the month'));
+        const a = ava(champ.display_name); c.append(a, t);
+        c.addEventListener('click', () => openProfile(champ.twitch_id)); card.appendChild(c);
+      }
+      const vips = D.fame.filter((f) => f.month === m && f.award === 'vip').sort((a, b) => a.rank - b.rank);
+      if (vips.length) {
+        card.appendChild(el('div', 'mini-h', 'VIP for ' + monthOnly.format(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 15)))));
+        const vl = el('div', 'vip-list');
+        vips.forEach((v) => { const b = el('button'); b.type = 'button'; b.append(ava(v.display_name), document.createTextNode(v.display_name)); b.addEventListener('click', () => openProfile(v.twitch_id)); vl.appendChild(b); });
+        card.appendChild(vl);
+      }
+      return card;
+    }));
+  }
   function openProfile(id) {
     const p = byId(id); if (!p) return;
     const d = $('profile');
@@ -636,10 +773,10 @@
   $('profile').addEventListener('click', (e) => { if (e.target === $('profile')) $('profile').close(); });
   addEventListener('scroll', () => $('nav').classList.toggle('scrolled', scrollY > 8), { passive: true });
 
-  function render() { renderAuth(); renderHero(); renderGoal(); renderBoard(); renderUps(); renderBadges(); }
+  function render() { renderAuth(); renderHero(); renderGoal(); renderRace(); renderBoard(); renderUps(); renderFame(); renderBadges(); }
   renderAuth(); renderHero(); renderBadges();
   finishLogin().then(() => { renderAuth(); renderHero(); return load(); }).then(render);
-  setInterval(() => { if (!document.hidden) load().then(() => { renderGoal(); renderBoard(); renderUps(); renderBadges(); if (me) renderHero(); }); }, 120000);
+  setInterval(() => { if (!document.hidden) load().then(() => { renderGoal(); renderRace(); renderBoard(); renderUps(); renderFame(); renderBadges(); if (me) renderHero(); }); }, 120000);
 })();
 </script>
 </body>
