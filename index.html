@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chat levels and rewards</title>
+<title>Andtho XP Hub</title>
 <meta name="description" content="Earn XP by chatting during the streams on Twitch. Levels, streaks, badges and the community goal.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%237C3AED%22/%3E%3Cpath d=%22M10 8v16M22 8v16M10 18.5l6-6 6 6%22 fill=%22none%22 stroke=%22white%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
@@ -281,7 +281,7 @@
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top" aria-label="HUB"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14M7 14l5-5 5 5"/></svg></span><span class="word">HUB</span></a>
-    <nav class="links" aria-label="Sections"><a href="#race">This month</a><a href="#leaderboard">Leaderboard</a><a href="#fame">Hall of fame</a><a href="#how">How it works</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#race">Race</a><a href="#leaderboard">Leaderboard</a><a href="#fame">Hall of Fame</a><a href="#badges">Badges</a><a href="#how">Guide</a></nav>
     <div id="auth"></div>
   </div>
 </header>
@@ -293,15 +293,15 @@
   </section>
 
   <section class="block wrap" id="race">
-    <div class="sec-h"><div><h2 id="race-title">This month</h2><p>Every month the top 5 get VIP for the next month, and the chatter of the month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
+    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top 5 get VIP next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
     <div class="race-grid">
       <div class="card">
-        <div class="card-h"><div><h3>VIP race</h3><div class="sub">All XP this month. The top 5 get VIP.</div></div></div>
+        <div class="card-h"><div><h3>VIP Race</h3><div class="sub">All XP this month. The top 5 get VIP.</div></div></div>
         <div class="rows" id="race-rows"></div>
         <div class="mine-place" id="race-mine"></div>
       </div>
       <div class="card">
-        <div class="card-h"><div><h3>Chatter of the month</h3><div class="sub">XP from chatting only. Wins a gifted sub.</div></div></div>
+        <div class="card-h"><div><h3>Chatter of the Month</h3><div class="sub">XP from chatting only. Wins a gifted sub.</div></div></div>
         <div id="champ-rows"></div>
       </div>
     </div>
@@ -316,14 +316,14 @@
         <button class="btn ghost more" id="board-more" type="button" hidden></button>
       </div>
       <div class="card">
-        <div class="card-h"><h2>Level-ups</h2><span class="sub">Latest</span></div>
+        <div class="card-h"><h2>Level-Ups</h2><span class="sub">Latest</span></div>
         <div class="ups" id="ups"></div>
       </div>
     </div>
   </section>
 
   <section class="block wrap" id="fame">
-    <div class="sec-h"><div><h2>Hall of fame</h2><p>The winners of every month.</p></div></div>
+    <div class="sec-h"><div><h2>Hall of Fame</h2><p>The winners of every month.</p></div></div>
     <div class="fame" id="fame-grid"></div>
   </section>
 
@@ -333,7 +333,7 @@
   </section>
 
   <section class="block wrap" id="how">
-    <div class="sec-h"><div><h2>How it works</h2><p>XP is only counted while the stream is live. Spamming doesn't give more.</p></div></div>
+    <div class="sec-h"><div><h2>Guide</h2><p>XP is only counted while the stream is live. Spamming doesn't give more.</p></div></div>
     <div class="steps">
       <div class="step"><b>10 XP</b><span>for every 10 minutes you chat during a stream.</span></div>
       <div class="step"><b>+5 XP</b><span>to both of you when you reply to someone or @ them.</span></div>
@@ -344,7 +344,7 @@
       <div class="rate sup"><b>250 XP</b><span>for a sub, a resub or each sub you gift (Tier 2: 500, Tier 3: 1,250).</span></div>
       <div class="rate sup"><b>50 XP</b><span>per 100 Bits, and per $1 tipped.</span></div>
       <div class="rate sup"><b>+25%</b><span>more XP from chatting while you're subscribed.</span></div>
-      <div class="rate prize"><b>Monthly</b><span>Top 5 get VIP. The chatter of the month gets a gifted sub.</span></div>
+      <div class="rate prize"><b>Monthly</b><span>Top 5 get VIP. The Chatter of the Month gets a gifted sub.</span></div>
     </div>
     <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
   </section>
@@ -353,7 +353,7 @@
 <footer>
   <div class="wrap foot">
     <span>Logging in only tells this page who you are. Nothing is saved anywhere except in your own browser.</span>
-    <nav><a href="https://www.twitch.tv/andtho_" target="_blank" rel="noopener">Twitch</a><a href="https://andtho24.github.io/Stats/" target="_blank" rel="noopener">Channel stats</a></nav>
+    <nav><a href="https://www.twitch.tv/andtho_" target="_blank" rel="noopener">Twitch</a><a href="https://andtho24.github.io/Stats/" target="_blank" rel="noopener">Stats</a></nav>
   </div>
 </footer>
 
@@ -472,15 +472,15 @@
   const BADGES = [
     { n: 'Regular', d: 'Showed up in 10 streams', ic: 'radio', v: (p) => +p.streams_attended, goal: 10 },
     { n: 'Veteran', d: 'Showed up in 50 streams', ic: 'award', v: (p) => +p.streams_attended, goal: 50 },
-    { n: 'On fire', d: '5 streams in a row', ic: 'flame', v: (p) => +p.best_streak, goal: 5 },
+    { n: 'On Fire', d: '5 streams in a row', ic: 'flame', v: (p) => +p.best_streak, goal: 5 },
     { n: 'Unstoppable', d: '15 streams in a row', ic: 'zap', v: (p) => +p.best_streak, goal: 15 },
     { n: 'Social', d: '50 replies to other viewers', ic: 'chat', v: (p) => +p.replies, goal: 50 },
-    { n: 'Early bird', d: 'Chatted in the first 10 minutes of 10 streams', ic: 'clock', v: (p) => +p.early_streams, goal: 10 },
+    { n: 'Early Bird', d: 'Chatted in the first 10 minutes of 10 streams', ic: 'clock', v: (p) => +p.early_streams, goal: 10 },
     { n: 'Marathon', d: 'Active for 2 hours in one stream', ic: 'timer', v: (p) => +p.longest_blocks, goal: 12 },
     { n: 'Level 10', d: 'Reached level 10 (4,500 XP)', ic: 'star', v: (p) => +p.level, goal: 10 },
-    { n: 'Goal helper', d: 'Helped unlock a community goal', ic: 'trophy', v: (p) => +p.goals_helped, goal: 1 },
+    { n: 'Goal Helper', d: 'Helped unlock a community goal', ic: 'trophy', v: (p) => +p.goals_helped, goal: 1 },
     { n: 'Top 5', d: 'Finished a month in the top 5', ic: 'medal', v: (p) => +(p.vip_months || 0), goal: 1 },
-    { n: 'Champion', d: 'Chatter of the month', ic: 'crown', v: (p) => +(p.champion_months || 0), goal: 1 },
+    { n: 'Champion', d: 'Chatter of the Month', ic: 'crown', v: (p) => +(p.champion_months || 0), goal: 1 },
   ];
   const has = (b, p) => b.v(p) >= b.goal;
 
@@ -498,12 +498,12 @@
   }
   function heroOut() {
     const w = el('div', 'reveal');
-    const eb = el('div', 'eyebrow'); eb.append(el('i'), document.createTextNode('Community hub'));
+    const eb = el('div', 'eyebrow'); eb.append(el('i'), document.createTextNode('Andtho XP Hub'));
     const h = el('h1'); h.append(document.createTextNode('Chat, level up, '), el('span', null, 'unlock streams together.'));
     const p = el('p', 'lead', 'Earn XP by chatting during the streams on Twitch. Log in to see your level, streak and badges.');
     const cta = el('div', 'cta');
     const b = el('button', 'btn primary lg'); b.type = 'button'; b.append(icon('twitch', 'tw'), document.createTextNode('Log in with Twitch')); b.addEventListener('click', login);
-    const a = el('a', 'btn ghost lg', 'How it works'); a.href = '#how';
+    const a = el('a', 'btn ghost lg', 'Guide'); a.href = '#how';
     cta.append(b, a);
     const f = el('div', 'fine'); f.id = 'login-note'; f.append(icon('lock'), document.createTextNode('No permissions asked. Nothing is saved except in your browser.'));
     w.append(eb, h, p, cta, f);
@@ -545,12 +545,12 @@
       const seg = el('i'); seg.style.width = (v / sum * 100).toFixed(1) + '%'; seg.style.background = col; split.appendChild(seg);
       const s = el('span'), dot = el('i'); dot.style.background = col; s.append(dot, document.createTextNode(n + ' '), el('b', null, Math.round(v / sum * 100) + '%')); leg.appendChild(s);
     });
-    const src = el('div', 'sect'); src.append(el('div', 'mini-h', 'Where your XP comes from'), split, leg);
+    const src = el('div', 'sect'); src.append(el('div', 'mini-h', 'XP Sources'), split, leg);
     // last 20 streams
     const strip = el('div', 'strip'); drawStrip(p, strip);
     const sl = el('div', 'legend');
     [['Showed up', 'var(--accent)'], ['Chatted', 'var(--accent-line)'], ['Not there', 'var(--subtle)']].forEach(([n, col]) => { const s = el('span'), d = el('i'); d.style.background = col; s.append(d, document.createTextNode(n)); sl.appendChild(s); });
-    const ls = el('div', 'sect'); ls.append(el('div', 'mini-h', 'Last 20 streams'), strip, sl);
+    const ls = el('div', 'sect'); ls.append(el('div', 'mini-h', 'Last 20 Streams'), strip, sl);
     // badges
     const got = BADGES.filter((b) => has(b, p)), miss = BADGES.filter((b) => !has(b, p));
     const chips = el('div', 'chips');
@@ -595,7 +595,7 @@
     if (!g) { box.replaceChildren(el('div', 'empty', 'No community goal right now.')); return; }
     const isDone = g.status === 'done', target = +g.target, cur = isDone ? target : Math.min(+g.current_xp, target);
     const pct = Math.min(100, Math.floor(cur * 100 / target));
-    const h = el('div', 'card-h'); h.append(el('h3', null, 'Community goal'), el('span', isDone ? 'pill gold' : 'pill ok', isDone ? 'Unlocked' : 'In progress'));
+    const h = el('div', 'card-h'); h.append(el('h3', null, 'Community Goal'), el('span', isDone ? 'pill gold' : 'pill ok', isDone ? 'Unlocked' : 'Active'));
     const nums = el('div', 'goal-nums'); const n1 = el('b', 'num', pct + '%'); nums.append(n1, el('span', 'num', nf.format(cur) + ' / ' + nf.format(target) + ' XP'));
     const bar = el('div', 'bar' + (isDone ? ' gold' : '')), fill = el('i'); bar.appendChild(fill);
     const n = +g.helpers_count || 0;
@@ -622,7 +622,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = (isDone ? 100 : cur * 100 / target) + '%'; }));
   }
 
-  const BOARDS = [['all', 'All time'], ['month', 'This month'], ['streak', 'Streaks']];
+  const BOARDS = [['all', 'Overall'], ['month', 'Monthly'], ['streak', 'Streaks']];
   let board = 'all', boardAll = false;
   BOARDS.forEach(([k, l]) => { const b = el('button', null, l); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'tab');
     b.addEventListener('click', () => { board = k; boardAll = false; renderBoard(); }); $('seg').appendChild(b); });
@@ -708,7 +708,7 @@
   }
   function renderRace() {
     const left = daysLeft();
-    $('race-title').textContent = 'This month: ' + monthOnly.format(asMonth(osloMonth()));
+    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race';
     $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day';
     const rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows');
     if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(); mine.textContent = ''; return; }
@@ -748,7 +748,7 @@
       const champ = D.fame.find((f) => f.month === m && f.award === 'champion');
       if (champ) {
         const c = el('div', 'champ'); const t = el('div');
-        t.append(el('b', null, champ.display_name), el('small', null, 'Chatter of the month'));
+        t.append(el('b', null, champ.display_name), el('small', null, 'Chatter of the Month'));
         const a = ava(champ.display_name); c.append(a, t);
         c.addEventListener('click', () => openProfile(champ.twitch_id)); card.appendChild(c);
       }
