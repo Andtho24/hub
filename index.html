@@ -176,6 +176,15 @@
   .row.top .rk { color: var(--accent); }
   .row .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .nm small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  /* places gained or lost since the last stream */
+  .mv { display: inline-flex; align-items: center; gap: 1px; margin-left: 8px; padding: 2px 6px 2px 3px; border-radius: 99px; vertical-align: 1px;
+    font: 600 11px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .mv svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .mv.mv-up { color: #16A34A; background: rgba(22,163,74,.10); }
+  .mv.mv-down { color: #DC2626; background: rgba(220,38,38,.08); }
+  .mv.mv-new { color: var(--accent); background: var(--accent-soft); padding: 2px 7px; letter-spacing: .02em; }
+  @media (prefers-color-scheme: dark) { .mv.mv-up { color: #4ADE80; background: rgba(74,222,128,.10); } .mv.mv-down { color: #F87171; background: rgba(248,113,113,.10); } }
+  .row.out .mv { opacity: .8; }
   .row .val { font-weight: 600; text-align: right; white-space: nowrap; }
   .row .val small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
   .row .tag { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; min-width: 44px; text-align: center; }
@@ -346,7 +355,7 @@
       <div class="rate sup"><b>+25%</b><span>more XP from chatting while you're subscribed.</span></div>
       <div class="rate prize"><b>Monthly</b><span>Top 5 get VIP. The Chatter of the Month gets a gifted sub.</span></div>
     </div>
-    <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
+    <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!rank</code> your place in the race</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
   </section>
 </main>
 
@@ -423,9 +432,46 @@
       get('xp_public_sessions?select=*&order=seq.desc&limit=20'),
       get('xp_public_hall_of_fame?select=*&order=month.desc,award.asc,rank.asc&limit=300').catch(() => []),
     ]).then(([p, m, g, u, s, f]) => { Object.assign(D, { ok: true, error: false, profiles: p || [], monthly: m || [], goals: g || [], ups: u || [], sessions: s || [], fame: f || [] }); })
+      .then(loadLast)
       .catch((e) => { console.error(e); D.error = !D.ok; });
   }
   const byId = (id) => D.profiles.find((p) => p.twitch_id === id);
+  // XP each person earned in the latest stream, for the arrows (needs the xp column in xp_public_attendance)
+  function loadLast() {
+    const s = D.sessions[0];
+    if (!s) { D.last = null; return Promise.resolve(); }
+    return get('xp_public_attendance?select=twitch_id,xp&seq=eq.' + s.seq)
+      .then((rows) => {
+        const xp = {}; rows.forEach((r) => { xp[r.twitch_id] = +r.xp || 0; });
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit' }).formatToParts(new Date(s.started_at));
+        D.last = { seq: s.seq, live: !s.ended_at, xp, month: parts.find((x) => x.type === 'year').value + '-' + parts.find((x) => x.type === 'month').value };
+      })
+      .catch(() => { D.last = null; });
+  }
+  /* Places gained since the latest stream: rank now vs rank with that stream's XP taken away.
+     items: [{id, name, val}] in the order shown. Returns id -> {d, isNew}. */
+  function moves(items, sameMonth) {
+    const out = {};
+    if (!D.last || !sameMonth) return out;
+    const prev = items.map((it) => ({ id: it.id, name: it.name, val: it.val - (D.last.xp[it.id] || 0) }))
+      .filter((x) => x.val > 0).sort((a, b) => b.val - a.val || String(a.name).localeCompare(String(b.name)));
+    const before = {}; prev.forEach((x, i) => { before[x.id] = i; });
+    items.forEach((it, i) => {
+      if (!(it.id in before)) out[it.id] = { isNew: true };     // had nothing before the latest stream
+      else if (before[it.id] !== i) out[it.id] = { d: before[it.id] - i };
+    });
+    return out;
+  }
+  function moveChip(m) {
+    if (!m) return null;
+    if (m.isNew) { const c = el('span', 'mv mv-new', 'New'); c.title = 'New since the last stream'; return c; }
+    const up = m.d > 0, c = el('span', 'mv ' + (up ? 'mv-up' : 'mv-down'));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = up ? '<path d="m6 15 6-6 6 6"/>' : '<path d="m6 9 6 6 6-6"/>';
+    c.append(svg, String(Math.abs(m.d)));
+    c.title = (up ? 'Up ' : 'Down ') + Math.abs(m.d) + (Math.abs(m.d) === 1 ? ' place' : ' places') + ' since the last stream';
+    return c;
+  }
 
   // ---------------------------------------------------------------- Twitch login (implicit flow, no permissions)
   const S_KEY = 'andtho-hub-login';
@@ -640,7 +686,7 @@
       items = D.profiles.filter((p) => +p.streak > 0).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak)
         .map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.streak, unit: 'in a row', tag: 'best ' + p.best_streak }));
     } else {
-      sub.textContent = 'Everyone by total XP';
+      sub.textContent = 'Everyone by total XP. Arrows show the change since the last stream.';
       items = D.profiles.map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.total_xp, unit: 'XP', tag: 'Lv ' + p.level }));
     }
     if (!items.length) {
@@ -648,10 +694,12 @@
       more.hidden = true; return;
     }
     const lim = boardAll ? 100 : 10;
+    const mv = board === 'streak' ? {} : moves(items, board === 'all' || (D.last && D.last.month === osloMonth()));
     box.replaceChildren(...items.slice(0, lim).map((it, i) => {
       const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '')); r.tabIndex = 0; r.setAttribute('role', 'button');
       const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, it.unit));
-      r.append(el('div', 'rk num', String(i + 1)), ava(it.name), el('div', 'nm', it.name), v, el('div', 'tag', it.tag || ''));
+      const nm = el('div', 'nm', it.name); const chip = moveChip(mv[it.id]); if (chip) nm.appendChild(chip);
+      r.append(el('div', 'rk num', String(i + 1)), ava(it.name), nm, v, el('div', 'tag', it.tag || ''));
       r.addEventListener('click', () => openProfile(it.id));
       r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); });
       return r;
@@ -698,10 +746,11 @@
     const y = +parts.find((x) => x.type === 'year').value, m = +parts.find((x) => x.type === 'month').value, d = +parts.find((x) => x.type === 'day').value;
     return new Date(Date.UTC(y, m, 0)).getUTCDate() - d;
   }
-  function personRow(it, i, extra) {
+  function personRow(it, i, extra, move) {
     const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '') + (extra || '')); r.tabIndex = 0; r.setAttribute('role', 'button');
     const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, 'XP'));
-    r.append(el('div', 'rk num', String(i + 1)), ava(it.name), el('div', 'nm', it.name), v, el('div', 'tag', it.tag || ''));
+    const nm = el('div', 'nm', it.name); const chip = moveChip(move); if (chip) nm.appendChild(chip);
+    r.append(el('div', 'rk num', String(i + 1)), ava(it.name), nm, v, el('div', 'tag', it.tag || ''));
     r.addEventListener('click', () => openProfile(it.id));
     r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); });
     return r;
@@ -717,7 +766,8 @@
       champ.replaceChildren(el('div', 'empty', 'No one yet.')); mine.textContent = ''; return;
     }
     const list = D.monthly.slice(0, 8);
-    rows.replaceChildren(...list.map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '' }, i, (i === 4 ? ' cut' : '') + (i >= 5 ? ' out' : ''))));
+    const mv = moves(D.monthly.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth());
+    rows.replaceChildren(...list.map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '' }, i, (i === 4 ? ' cut' : '') + (i >= 5 ? ' out' : ''), mv[m.twitch_id])));
     mine.textContent = '';
     if (me) {
       const at = D.monthly.findIndex((m) => m.twitch_id === me.id);
