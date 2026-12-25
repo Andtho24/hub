@@ -407,7 +407,9 @@
     return s;
   }
   const initial = (n) => (String(n).match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase();
-  function ava(name, img) {
+  function ava(name, img) {                           // Twitch profile picture when we have it, else the first letter
+    if (!img && D.profiles.length) { const p = D.profiles.find((q) => q.display_name === name); if (p && p.avatar) img = p.avatar; }
+    if (img && !/^https:\/\/static-cdn\.jtvnw\.net\//.test(img)) img = '';
     const a = el('span', 'ava');
     if (img) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = img; i.onerror = () => { a.textContent = initial(name); }; a.appendChild(i); }
     else a.textContent = initial(name);
