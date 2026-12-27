@@ -4,285 +4,287 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Andtho XP Hub</title>
-<meta name="description" content="Earn XP by chatting during the streams on Twitch. Levels, streaks, badges and the community goal.">
+<meta name="description" content="Earn XP by chatting during the streams on Twitch. Levels, ranks, badges and the community goal.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%237C3AED%22/%3E%3Cpath d=%22M10 8v16M22 8v16M10 18.5l6-6 6 6%22 fill=%22none%22 stroke=%22white%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<meta property="og:title" content="HUB">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://andtho24.github.io/hub/">
+<meta property="og:image" content="https://andtho24.github.io/hub/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0A0D">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="hub.webmanifest">
+<meta property="og:title" content="Andtho XP Hub">
 <meta property="og:description" content="Chat, level up, unlock streams together. Earn XP by chatting during the streams on Twitch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
 <!--
   HUB - the community hub: a static page (GitHub Pages), published by the companion from the hub-site folder.
   Data: the read-only xp_public_ views in Supabase (people who typed !hideme are left out there).
   Login: "Log in with Twitch" only tells the page who you are (Twitch user ID and name). No permissions are asked for,
   and nothing is saved anywhere except the login in your own browser. Log out removes it and cancels it at Twitch.
 -->
+<script>try { const t = localStorage.getItem('hub-theme'); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
 <style>
   :root {
-    --bg: #FAFAFA; --surface: #FFFFFF; --subtle: #F3F3F5; --border: #E7E7EA; --border-2: #D9D9DE;
-    --text: #0B0B0F; --muted: #686873; --faint: #9A9AA3;
-    --accent: #7C3AED; --accent-2: #6D28D9; --accent-soft: rgba(124,58,237,.09); --accent-line: rgba(124,58,237,.28);
-    --on-accent: #FFFFFF; --gold: #B7791F; --gold-soft: rgba(217,154,18,.12); --support: #DB2777;
-    --shadow: 0 1px 2px rgba(16,16,24,.04), 0 8px 24px -12px rgba(16,16,24,.12);
-    --r: 16px; --r-sm: 10px;
+    --bg: #FAFAFB; --surface: #FFFFFF; --subtle: #F3F3F6; --border: #E8E8EC; --border-2: #D8D8DF;
+    --text: #0B0B0F; --muted: #62626D; --faint: #72727D;
+    --accent: #7C3AED; --accent-2: #6D28D9; --accent-soft: rgba(124,58,237,.08); --accent-line: rgba(124,58,237,.26); --accent-dim: #CFC0F5;
+    --on-accent: #FFFFFF; --gold: #95590A; --gold-soft: rgba(217,154,18,.12); --support: #C4247A; --live: #E11D48;
+    --shadow: 0 1px 2px rgba(16,16,24,.04), 0 10px 28px -16px rgba(16,16,24,.14);
+    --glow: rgba(124,58,237,.16); --r: 18px; --r-sm: 10px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #09090B; --surface: #111114; --subtle: #19191D; --border: #232328; --border-2: #2E2E35;
-      --text: #F4F4F6; --muted: #9A9AA6; --faint: #6C6C77;
-      --accent: #A78BFA; --accent-2: #C4B5FD; --accent-soft: rgba(167,139,250,.12); --accent-line: rgba(167,139,250,.32);
-      --on-accent: #0B0B0F; --gold: #F2C14E; --gold-soft: rgba(242,193,78,.12); --support: #F472B6;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -16px rgba(0,0,0,.6);
-    }
+  :root[data-theme="dark"] {
+    --bg: #0A0A0D; --surface: #121216; --subtle: #1B1B21; --border: #25252C; --border-2: #34343D;
+    --text: #F4F4F6; --muted: #A2A2AE; --faint: #878793;
+    --accent: #A78BFA; --accent-2: #C4B5FD; --accent-soft: rgba(167,139,250,.12); --accent-line: rgba(167,139,250,.32); --accent-dim: #473A75;
+    --on-accent: #0B0B0F; --gold: #F2C14E; --gold-soft: rgba(242,193,78,.12); --support: #F472B6; --live: #FB7185;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 16px 36px -20px rgba(0,0,0,.7); --glow: rgba(139,92,246,.24); color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }   /* menu links stop below the sticky header */
-  body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
-  a { color: inherit; }
-  button { font: inherit; color: inherit; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; overflow-x: hidden; }
+  a { color: inherit; } button, input, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
   .num { font-variant-numeric: tabular-nums; }
   svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---------- nav */
-  .nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
   .nav.scrolled { border-bottom-color: var(--border); }
   .nav-in { height: 64px; display: flex; align-items: center; gap: 28px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: -.01em; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
   .mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); transition: transform .25s; }
   .mark svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
   .brand:hover .mark { transform: translateY(-1px) rotate(-4deg); }
   .word { font-weight: 800; font-size: 15px; letter-spacing: .16em; }
   .links { display: flex; gap: 22px; margin-right: auto; }
-  .links a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .15s; }
-  .links a:hover { color: var(--text); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-sm); border: 1px solid transparent;
-    font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, transform .15s; }
+  .links a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .15s; }
+  .links a:hover, .links a.on { color: var(--text); }
+  .nav-r { display: flex; align-items: center; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-sm); border: 1px solid transparent; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, transform .15s; }
   .btn:active { transform: translateY(1px); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); }
-  .btn.primary:hover { background: var(--accent-2); }
-  .btn.ghost { background: var(--surface); border-color: var(--border); }
-  .btn.ghost:hover { border-color: var(--border-2); }
-  .btn.lg { height: 46px; padding: 0 20px; font-size: 15px; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); } .btn.primary:hover { background: var(--accent-2); }
+  .btn.ghost { background: var(--surface); border-color: var(--border); } .btn.ghost:hover { border-color: var(--border-2); }
+  .btn.live { background: var(--live); color: #fff; } :root[data-theme="dark"] .btn.live { color: #1a0508; }
+  .btn.lg { height: 46px; padding: 0 20px; font-size: 15px; } .btn.sm { height: 34px; padding: 0 12px; font-size: 13px; }
   .btn svg.tw { width: 16px; height: 16px; fill: currentColor; stroke: none; }
-  .who { display: flex; align-items: center; gap: 10px; }
-  .who b { font-size: 14px; font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ava { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; overflow: hidden;
-    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; border: 1px solid var(--accent-line); }
-  .ava img { width: 100%; height: 100%; object-fit: cover; }
-  .icon-btn { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); cursor: pointer; color: var(--muted); }
-  .icon-btn:hover { color: var(--text); border-color: var(--border-2); }
+  .icon-btn { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); cursor: pointer; color: var(--muted); padding: 0; }
+  .icon-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border-2); } .icon-btn:disabled { opacity: .35; cursor: default; }
+  .who { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; cursor: pointer; }
+  .who b { font-size: 14px; font-weight: 600; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* ---------- hero */
-  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 72px; padding-bottom: 56px; }
-  .hero.in { align-items: start; padding-top: 40px; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
-  .eyebrow i { width: 6px; height: 6px; border-radius: 2px; background: var(--accent); transform: rotate(45deg); }
-  h1 { margin: 14px 0 0; font-size: clamp(2.2rem, 5.2vw, 3.6rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 700; }
-  h1 span { color: var(--muted); }
-  .lead { margin: 18px 0 0; font-size: 17px; color: var(--muted); max-width: 33rem; }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .fine { margin-top: 14px; font-size: 13px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
-  .fine svg.i { width: 14px; height: 14px; }
+  /* profile picture with the rank's colour around it */
+  .ava { --s: 32px; --c1: var(--accent-line); --c2: var(--accent-line); width: var(--s); height: var(--s); flex: none; border-radius: calc(var(--s) * .29); padding: max(2px, calc(var(--s) * .05)); display: block; background: linear-gradient(150deg, var(--c1), var(--c2)); }
+  .ava > i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: calc(var(--s) * .24); overflow: hidden; background: var(--surface); color: var(--muted); font: 700 calc(var(--s) * .4)/1 Inter, sans-serif; box-shadow: 0 0 0 max(1px, calc(var(--s) * .025)) var(--surface); }
+  .ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .s20 { --s: 24px; } .s40 { --s: 42px; } .s56 { --s: 60px; } .s72 { --s: 76px; } .s96 { --s: 92px; }
 
-  /* ---------- cards */
+  /* hero */
+  .stage { position: relative; isolation: isolate; }
+  .stage::before { content: ""; position: absolute; z-index: -1; inset: -64px 0 auto; height: 620px; pointer-events: none; background: radial-gradient(46% 62% at 80% 12%, var(--glow), transparent 70%), radial-gradient(38% 50% at 8% 0%, color-mix(in srgb, var(--glow) 60%, transparent), transparent 70%); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 44px; align-items: center; padding-top: 60px; padding-bottom: 36px; }
+  .hero.in { align-items: start; padding-top: 32px; gap: 20px; }
+  .now { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 5px 14px 5px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-size: 13.5px; font-weight: 500; color: var(--muted); text-decoration: none; box-shadow: var(--shadow); }
+  .now b { color: var(--text); font-weight: 600; } .now:hover { border-color: var(--border-2); }
+  .now .sq { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); transform: rotate(45deg); flex: none; }
+  .now.on { border-color: color-mix(in srgb, var(--live) 45%, transparent); } .now.on .sq { background: var(--live); animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  h1 { margin: 22px 0 0; font-size: clamp(2.4rem, 5.4vw, 4rem); line-height: 1.02; letter-spacing: -.042em; font-weight: 700; text-wrap: balance; }
+  h1 span { color: var(--accent); }
+  .lead { margin: 18px 0 0; font-size: 17px; color: var(--muted); max-width: 34rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .fine { margin-top: 14px; font-size: 13px; color: var(--faint); display: flex; align-items: center; gap: 6px; } .fine svg.i { width: 14px; height: 14px; }
+
+  .side { display: grid; gap: 20px; min-width: 0; } .hero.in .side { margin-top: 0; }
+  .riv { display: grid; gap: 4px; } .riv button, .riv .you-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px; background: none; text-align: left; } .riv button { cursor: pointer; } .riv button:hover { background: var(--subtle); } .riv .you-row { background: var(--accent-soft); }
+  .riv b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .riv small { font-size: 13px; color: var(--muted); } .riv span.num { font-weight: 600; font-size: 14px; }
+
+  /* the community in four numbers */
+  .band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 12px; }
+  .band div { padding: 22px 4px 22px 24px; border-left: 1px solid var(--border); min-width: 0; } .band div:first-child { border-left: 0; padding-left: 0; }
+  .band b { display: block; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; } .band span { font-size: 13.5px; color: var(--muted); }
+
+  /* cards */
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 24px; box-shadow: var(--shadow); min-width: 0; }
-  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-  .card-h h2, .card-h h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-  .card-h .sub { font-size: 13px; color: var(--muted); }
-  .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--subtle); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
-  .pill.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
-  .pill.gold { background: var(--gold-soft); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
-  .bar { height: 8px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width 1s cubic-bezier(.2,.8,.2,1); }
-  .bar.gold i { background: var(--gold); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .card-h h3 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.015em; } .card-h .sub { font-size: 13px; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--subtle); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .pill.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); } .pill.gold { background: var(--gold-soft); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+  .bar { height: 8px; border-radius: 99px; background: var(--subtle); overflow: hidden; } .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width 1.1s cubic-bezier(.2,.8,.2,1); } .bar.gold i { background: var(--gold); }
   .empty { padding: 22px; border: 1px dashed var(--border-2); border-radius: 12px; color: var(--muted); font-size: 14px; text-align: center; }
+  .mini-h { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px; }
 
   /* goal */
-  .goal-title { font-size: 26px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; overflow-wrap: anywhere; }
-  .goal-nums { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 18px 0 10px; }
-  .goal-nums b { font-size: 34px; font-weight: 700; letter-spacing: -.03em; }
-  .goal-nums span { color: var(--muted); font-size: 14px; }
-  .goal .bar { height: 10px; }
-  .goal-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .goal-title { font-size: 30px; font-weight: 700; letter-spacing: -.032em; line-height: 1.12; overflow-wrap: anywhere; }
+  .goal-big { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 22px 0 12px; }
+  .goal-big b { font-size: 58px; line-height: .9; font-weight: 700; letter-spacing: -.055em; } .goal-big b small { font-size: 28px; letter-spacing: -.02em; margin-left: 2px; color: var(--muted); font-weight: 600; } .goal-big span { color: var(--muted); font-size: 14px; }
+  .meter { position: relative; height: 14px; border-radius: 99px; background: var(--subtle); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 1.4s cubic-bezier(.2,.8,.2,1); } .meter.done i { background: var(--gold); }
+  .meter u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--surface); opacity: .85; }
+  .goal-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13.5px; color: var(--muted); } .goal-foot b { color: var(--text); font-weight: 600; }
   .goal-helpers { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
-  .mini-h { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; }
   .faces { display: flex; flex-wrap: wrap; gap: 8px; }
-  .face { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg);
-    font-size: 13px; font-weight: 500; cursor: pointer; max-width: 100%; }
-  .face:hover { border-color: var(--border-2); }
-  .face .ava { width: 24px; height: 24px; border-radius: 999px; font-size: 11px; }
-  .face span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .face em { font-style: normal; color: var(--muted); font-size: 12px; }
-  .done-list { margin-top: 18px; display: grid; gap: 6px; }
-  .done-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
-  .done-row b { color: var(--text); font-weight: 500; }
+  .face { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px 4px 4px; border-radius: 11px; border: 1px solid var(--border); background: transparent; font-size: 13px; font-weight: 500; cursor: pointer; max-width: 100%; }
+  .face:hover { border-color: var(--border-2); background: var(--subtle); } .face span:not(.ava) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .face em { font-style: normal; color: var(--muted); font-size: 12px; line-height: 1; transform: translateY(.5px); }
+  .done-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--muted); padding: 4px 0; } .done-row b { color: var(--text); font-weight: 500; }
 
-  /* me */
-  .me-top { display: flex; align-items: center; gap: 16px; }
-  .me-top .ava { width: 56px; height: 56px; border-radius: 14px; font-size: 20px; }
-  .me-name { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
-  .me-sub { font-size: 14px; color: var(--muted); }
-  .lvl { margin-left: auto; text-align: right; }
-  .lvl small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
-  .lvl b { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
-  .me-prog { margin-top: 22px; }
-  .me-prog p { margin: 8px 0 0; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 22px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .stat { background: var(--surface); padding: 14px 16px; min-width: 0; }
-  .stat small { display: block; font-size: 12px; color: var(--muted); }
-  .stat b { display: block; margin-top: 2px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-  .sect { margin-top: 22px; }
-  .split { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--subtle); gap: 2px; }
-  .split i { display: block; height: 100%; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-  .legend b { color: var(--text); font-weight: 600; }
-  .strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
-  .strip i { aspect-ratio: 1; border-radius: 4px; background: var(--subtle); }
-  .strip i.on { background: var(--accent-line); }
-  .strip i.att { background: var(--accent); }
-  .strip i.none { background: transparent; border: 1px dashed var(--border); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 6px; border-radius: 8px; font-size: 13px; font-weight: 500;
-    background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent-line); }
-  .chip svg.i { width: 14px; height: 14px; color: var(--accent); }
-  .chip.off { background: transparent; border-color: var(--border); color: var(--faint); }
-  .chip.off svg.i { color: var(--faint); }
-  .chip small { color: var(--faint); font-size: 12px; }
-  .me-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
-
-  /* ---------- sections */
-  section.block { padding-top: 40px; padding-bottom: 40px; }
+  /* sections */
+  section.block { padding-top: 44px; padding-bottom: 28px; }
   .sec-h { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
-  .sec-h h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.025em; }
-  .sec-h p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--subtle); border: 1px solid var(--border); }
-  .seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
-  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--border); }
+  .sec-h h2 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; } .sec-h p { margin: 8px 0 0; color: var(--muted); font-size: 15px; max-width: 46rem; }
+  .g-main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+  /* one stream */
+  .st-nav { display: flex; align-items: center; gap: 8px; }
+  .st { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .st > div { padding: 26px; min-width: 0; display: flex; flex-direction: column; } .st > div + div { border-left: 1px solid var(--border); }
+  .st.card { padding: 0; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 4px; }
+  .facts b { display: block; font-size: 32px; line-height: 1.05; font-weight: 700; letter-spacing: -.04em; } .facts span { font-size: 13.5px; color: var(--muted); }
+  .cols { display: flex; align-items: flex-end; gap: 4px; height: 0; flex: 1 1 96px; min-height: 96px; max-height: 230px; margin-top: auto; border-bottom: 1px solid var(--border-2); }
+  .facts + .cols { margin-top: 28px; }
+  .cols button { flex: 1 1 0; max-width: 44px; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; border-radius: 4px 4px 0 0; }
+  .cols button i { display: block; width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--accent-dim); transition: background .15s; } .cols button:hover i { background: var(--accent-line); } .cols button.on i { background: var(--accent); } .cols span { flex: 1 1 0; max-width: 44px; }
+  .cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; color: var(--faint); }
+  .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .pod { text-align: left; border: 1px solid var(--border); background: transparent; border-radius: 14px; padding: 16px; cursor: pointer; min-width: 0; transition: border-color .15s, background .15s; } .pod:hover { border-color: var(--border-2); background: var(--subtle); }
+  .pod.mvp { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 38%, transparent); }
+  .pod .t { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 12px; } .pod.mvp .t { color: var(--gold); }
+  .pod .n { font-weight: 650; margin-top: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.01em; } .pod .x { color: var(--muted); font-size: 13.5px; }
+  .st .faces { margin-top: 14px; }
+  .hap { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--border); display: grid; gap: 8px; font-size: 14px; color: var(--muted); list-style: none; } .hap li { display: flex; gap: 10px; align-items: baseline; } .hap svg.i { color: var(--accent); position: relative; top: 2px; } .hap b { color: var(--text); font-weight: 600; }
+
+  /* lists */
   .rows { display: grid; }
-  .row { display: grid; grid-template-columns: 28px 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 10px; cursor: pointer;
-    border-bottom: 1px solid var(--border); transition: background .15s; }
-  .row:last-child { border-bottom: 0; }
-  .row:hover { background: var(--subtle); }
-  .row .rk { color: var(--faint); font-size: 13px; font-weight: 600; text-align: center; }
-  .row.top .rk { color: var(--accent); }
-  .row .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .nm small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
-  /* places gained or lost since the last stream */
-  .mv { display: inline-flex; align-items: center; gap: 1px; margin-left: 8px; padding: 2px 6px 2px 3px; border-radius: 99px; vertical-align: 1px;
-    font: 600 11px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .row { position: relative; display: grid; grid-template-columns: 26px auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 8px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background .15s; }
+  .row:last-child { border-bottom: 0; } .row:hover { background: var(--subtle); }
+  .row .rk { color: var(--faint); font-size: 13px; font-weight: 600; text-align: center; } .row.top .rk { color: var(--accent); }
+  .row .nm { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row .val { font-weight: 600; text-align: right; white-space: nowrap; } .row .val small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
+  .row .tag { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); border-radius: 7px; padding: 2px 8px; min-width: 46px; text-align: center; } .row .tag:empty { visibility: hidden; } .row .tag.vip { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
+  .row.me { background: var(--accent-soft); } .row.out { opacity: .62; }
+  .cut { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--faint); padding: 8px; } .cut::before, .cut::after { content: ""; flex: 1; border-top: 1px dashed var(--border-2); }
+  .mv { display: inline-flex; align-items: center; gap: 1px; margin-left: 8px; padding: 2px 6px 2px 3px; border-radius: 7px; vertical-align: 1px; font: 600 11px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; }
   .mv svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .mv.mv-up { color: #16A34A; background: rgba(22,163,74,.10); }
-  .mv.mv-down { color: #DC2626; background: rgba(220,38,38,.08); }
-  .mv.mv-new { color: var(--accent); background: var(--accent-soft); padding: 2px 7px; letter-spacing: .02em; }
-  @media (prefers-color-scheme: dark) { .mv.mv-up { color: #4ADE80; background: rgba(74,222,128,.10); } .mv.mv-down { color: #F87171; background: rgba(248,113,113,.10); } }
-  .row.out .mv { opacity: .8; }
-  .row .val { font-weight: 600; text-align: right; white-space: nowrap; }
-  .row .val small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
-  .row .tag { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; min-width: 44px; text-align: center; }
-  .row.me { background: var(--accent-soft); }
-  .row .tag:empty { visibility: hidden; }
-  .more { margin-top: 12px; }
-  .ups { display: grid; gap: 2px; }
-  .up { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 8px; border-radius: 10px; cursor: pointer; }
-  .up:hover { background: var(--subtle); }
-  .up b { font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .up small { font-size: 12px; color: var(--muted); }
-  .up time { font-size: 12px; color: var(--faint); white-space: nowrap; }
-  .lv-sq { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); }
+  .mv.mv-up { color: #15803D; background: rgba(22,163,74,.10); } .mv.mv-down { color: #C81E1E; background: rgba(220,38,38,.08); } .mv.mv-new { color: var(--accent); background: var(--accent-soft); padding: 2px 7px; }
+  :root[data-theme="dark"] .mv.mv-up { color: #4ADE80; } :root[data-theme="dark"] .mv.mv-down { color: #F87171; }
+  .note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); } .note b { color: var(--text); }
+  .crown-row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; border-radius: 14px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent); margin-bottom: 8px; cursor: pointer; }
+  .crown-row b { display: block; font-weight: 650; } .crown-row small { color: var(--muted); font-size: 13px; } .crown-row svg.i { margin-left: auto; color: var(--gold); width: 22px; height: 22px; } .crown-row > div { min-width: 0; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--subtle); border: 1px solid var(--border); }
+  .seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; } .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--border); }
+  .find { height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); padding: 0 12px; width: 190px; font-size: 14px; } .find::placeholder { color: var(--faint); }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; } .more { margin-top: 12px; }
+  .feed { display: grid; } .ev { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); background: none; border-width: 0 0 1px; text-align: left; width: 100%; cursor: pointer; } .ev:last-child { border-bottom: 0; } .ev:not(button) { cursor: default; }
+  .ev p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; } .ev p b { color: var(--text); font-weight: 600; } .ev time { font-size: 12.5px; color: var(--faint); }
+  .ev .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+
+  /* ranks */
+  .ranks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .rank { position: relative; padding: 20px 18px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); min-width: 0; overflow: hidden; }
+  .rank::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--c1) 26%, transparent), transparent 75%); opacity: .9; pointer-events: none; }
+  .rank > * { position: relative; } .rank .em { width: 80px; height: 80px; display: block; margin: 0 0 14px -4px; } .rank h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; } .rank .lv { font-size: 13.5px; color: var(--muted); }
+  .rank .st1 { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 49px; } .rank .st1 b { display: block; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rank .st1 > span:last-child { min-width: 0; }
+  .rank.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); } .rank .you { position: absolute; top: 14px; right: 14px; }
+  .em { display: inline-block; } .em text { font: 800 17px Inter, sans-serif; fill: #fff; text-anchor: middle; letter-spacing: -.04em; }
+
+  /* badges */
   .badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .badge { padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: grid; gap: 6px; align-content: start; }
-  .badge .bi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); margin-bottom: 6px; }
-  .badge .bi svg.i { width: 18px; height: 18px; }
-  .badge b { font-weight: 600; }
-  .badge span { font-size: 13px; color: var(--muted); line-height: 1.45; }
-  .badge em { font-style: normal; font-size: 12px; color: var(--faint); margin-top: 4px; }
-  .badge.got { border-color: var(--accent-line); }
-  .badge.got em { color: var(--accent); font-weight: 600; }
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .step { padding: 20px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
-  .step b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-  .step span { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
-  .step code, .cmds code { font: 600 12.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 6px; border-radius: 6px; background: var(--subtle); border: 1px solid var(--border); color: var(--text); }
-  .cmds { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
-  footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
-  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
-  .foot nav { display: flex; gap: 18px; }
-  .foot a { text-decoration: none; color: var(--muted); }
-  .foot a:hover { color: var(--text); }
+  .badge { padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); } .bi svg.i { width: 18px; height: 18px; } .badge .bi { margin-bottom: 6px; }
+  .badge b { font-weight: 600; } .badge > span:not(.bi) { font-size: 13px; color: var(--muted); line-height: 1.45; } .badge .bar { height: 5px; margin-top: 8px; }
+  .badge .own { margin-top: auto; padding-top: 6px; font-size: 12.5px; color: var(--faint); display: flex; justify-content: space-between; gap: 8px; } .badge .own strong { color: var(--accent); font-weight: 600; } .badge.got { border-color: var(--accent-line); }
 
-  /* this month: the VIP race and the chatter of the month */
-  .race-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .row.cut { border-bottom: 1px dashed var(--accent-line); }
-  .row.out { opacity: .55; }
-  .mine-place { margin-top: 12px; font-size: 13px; color: var(--muted); }
-  .mine-place b { color: var(--text); }
-  .crown-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; background: var(--gold-soft);
-    border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); margin-bottom: 10px; cursor: pointer; }
-  .crown-row .ava { width: 40px; height: 40px; border-radius: 11px; }
-  .crown-row b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .crown-row small { color: var(--muted); font-size: 12px; }
-  .crown-row svg.i { margin-left: auto; color: var(--gold); width: 20px; height: 20px; }
-  /* hall of fame */
-  .fame { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
-  .fame-card { padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: grid; gap: 12px; align-content: start; }
-  .fame-card h3 { margin: 0; font-size: 15px; font-weight: 600; }
-  .champ { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-  .champ .ava { width: 36px; height: 36px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
-  .champ b { font-weight: 600; }
-  .champ small { display: block; font-size: 12px; color: var(--muted); }
-  .vip-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .vip-list button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg); font-size: 13px; font-weight: 500; cursor: pointer; }
-  .vip-list button .ava { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
-  .rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-  .rate { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
-  .rate b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
-  .rate span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
-  .rate.sup b { color: var(--support); }
-  .rate.prize b { color: var(--gold); }
+  /* fame + guide */
+  .fame { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; } .fame-card h3 { margin: 0 0 14px; font-size: 18px; letter-spacing: -.02em; }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); overflow: hidden; } .step { padding: 22px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); margin: -1px 0 0 -1px; } .step b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.03em; } .step span { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); } .step.sup b { color: var(--support); } .step.prize b { color: var(--gold); }
+  .cmds { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); } code { font: 600 12.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 6px; border-radius: 6px; background: var(--subtle); border: 1px solid var(--border); color: var(--text); }
+  footer { border-top: 1px solid var(--border); margin-top: 48px; padding: 28px 0 44px; color: var(--muted); font-size: 13px; } .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; } .foot nav { display: flex; gap: 18px; } .foot a { text-decoration: none; } .foot a:hover { color: var(--text); }
 
-  /* profile dialog */
-  dialog { width: min(560px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); }
-  dialog::backdrop { background: rgba(8,8,12,.45); backdrop-filter: blur(3px); }
-  dialog .card { border: 0; box-shadow: none; }
-  dialog .close { position: absolute; top: 14px; right: 14px; z-index: 2; }
-  dialog .me-top { padding-right: 44px; }
-  .reveal { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } .bar i { transition: none; } html { scroll-behavior: auto; } }
+  /* one person: the card in the hero and in the dialog */
+  .card.person { padding: 0; overflow: hidden; }
+  .me-top { position: relative; display: flex; align-items: center; gap: 18px; padding: 26px 26px 22px; background: radial-gradient(70% 150% at 100% 0%, color-mix(in srgb, var(--c1) 24%, transparent), transparent 70%); }
+  .me-name { font-size: 28px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; overflow-wrap: anywhere; } .me-sub { font-size: 14px; color: var(--muted); margin-top: 5px; } .me-top > div { min-width: 0; } .me-top .em { width: 78px; height: 78px; margin-left: auto; flex: none; }
+  .me-b { padding: 0 26px 26px; } .me-prog p { margin: 9px 0 0; font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; } .me-prog p b { color: var(--text); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; } .stat { padding: 13px 16px; border-left: 1px solid var(--border); min-width: 0; } .stat:first-child { border-left: 0; } .stat small { display: block; font-size: 12.5px; color: var(--muted); } .stat b { font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -.03em; } .stat em { font-style: normal; font-size: 12px; color: var(--faint); display: block; }
+  .sect { margin-top: 24px; } .split { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; } .split i { display: block; height: 100%; } .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); } .legend span { display: inline-flex; align-items: center; gap: 6px; } .legend i { width: 9px; height: 9px; border-radius: 3px; } .legend b { color: var(--text); font-weight: 600; }
+  .next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .nx { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; } .nx b { display: block; font-weight: 600; font-size: 14px; } .nx span { font-size: 13px; color: var(--muted); } .nx .bar { height: 5px; margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 5px; border-radius: 10px; font-size: 13px; font-weight: 550; border: 1px solid var(--border); } .chip .bi { width: 24px; height: 24px; border-radius: 7px; } .chip .bi svg.i { width: 13px; height: 13px; }
+  .hcol { display: flex; align-items: flex-end; gap: 3px; height: 66px; border-bottom: 1px solid var(--border-2); } .hcol i { flex: 1 1 0; max-width: 26px; min-width: 0; height: 100%; display: flex; align-items: flex-end; } .hcol i::after { content: ""; width: 100%; height: var(--h, 0); min-height: 3px; border-radius: 4px 4px 0 0; background: var(--accent); } .hcol i.no::after { background: var(--border-2); } .hcol i.non::after { background: none; }
+  dialog { width: min(680px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: 0 40px 100px -20px rgba(0,0,0,.5); overflow: auto; } dialog::backdrop { background: rgba(8,8,12,.5); backdrop-filter: blur(4px); } dialog .card { border: 0; box-shadow: none; border-radius: 0; } dialog .close { position: absolute; top: 14px; right: 14px; z-index: 2; } dialog .me-top { padding-right: 66px; } dialog[open] { animation: pop .28s cubic-bezier(.2,.8,.2,1); } @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+  #tip { position: fixed; z-index: 60; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12.5px; font-weight: 500; line-height: 1.35; padding: 7px 10px; border-radius: 9px; opacity: 0; transition: opacity .12s; max-width: 240px; left: 0; top: 0; } #tip.on { opacity: 1; }
+  .reveal { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; } @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  #pv { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 16px; border-radius: 14px; background: #17131f; color: #fff; font-size: 13.5px; font-weight: 500; box-shadow: 0 16px 50px -10px rgba(0,0,0,.6); white-space: nowrap; } #pv select, #pv button { height: 32px; border-radius: 9px; border: 1px solid #3b3350; background: #251e34; color: #fff; padding: 0 10px; font-size: 13px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .reveal, dialog[open], .now.on .sq { animation: none; } .bar i, .meter i { transition: none; } html { scroll-behavior: auto; } }
 
-  @media (max-width: 900px) {
-    .hero, .hero.in, .grid-2, .race-grid { grid-template-columns: minmax(0, 1fr); }
-    .rates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hero { padding-top: 40px; gap: 28px; }
-    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 980px) { .hero, .hero.in, .g-main, .st { grid-template-columns: minmax(0, 1fr); } .hero { padding-top: 36px; gap: 28px; } .st > div + div { border-left: 0; border-top: 1px solid var(--border); } .ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); } .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .links { gap: 16px; } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; } html { scroll-padding-top: 112px; }
+    .nav-in { height: auto; flex-wrap: wrap; gap: 0 12px; padding-top: 12px; justify-content: space-between; } .links { order: 3; width: calc(100% + 32px); margin: 8px -16px 0; padding: 0 16px 10px; overflow-x: auto; gap: 20px; scrollbar-width: none; } .links::-webkit-scrollbar { display: none; }
+    .who b, .btn.login-full span { display: none; } .band { grid-template-columns: repeat(2, minmax(0, 1fr)); } .band div { padding: 16px 0 16px 16px; } .band div:nth-child(odd) { border-left: 0; padding-left: 0; } .band div:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .card { padding: 18px; } .st > div { padding: 20px; } .sec-h h2 { font-size: 26px; } .podium { gap: 8px; } .pod { padding: 12px; } .row { grid-template-columns: 22px auto minmax(0, 1fr) auto; gap: 10px; } .row .tag { display: none; }
+    .ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .rank { padding: 16px 14px 14px; } .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .badge { padding: 14px; } .badge .own { flex-wrap: wrap; gap: 0 8px; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat:nth-child(odd) { border-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--border); } .next { grid-template-columns: minmax(0, 1fr); }
+    .me-top { padding: 20px 18px 18px; gap: 14px; } .me-b { padding: 0 18px 20px; } .me-name { font-size: 23px; } .me-top .em { width: 60px; height: 60px; } .me-top .ava { --s: 60px; } dialog .me-top .em { display: none; } .seg { width: 100%; } .seg button { flex: 1; padding: 0 8px; } .tools, .find { width: 100%; } #pv { bottom: 10px; font-size: 12.5px; }
   }
-  @media (max-width: 640px) {
-    .wrap { padding: 0 16px; }
-    .links { display: none; }
-    .nav-in { justify-content: space-between; }
-    .who b { display: none; }
-    .card { padding: 20px; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .row { grid-template-columns: 22px 28px minmax(0, 1fr) auto; gap: 10px; }
-    .row .tag { display: none; }
-    .row .ava { width: 28px; height: 28px; }
-    .steps { grid-template-columns: minmax(0, 1fr); }
-    .badges { gap: 8px; }
-    .seg { width: 100%; }
-    .seg button { flex: 1; padding: 0 8px; }
-    .badge { padding: 14px; }
-    .btn.login-full span { display: none; }
+
+  /* small fixes that depend on the content */
+  .row.me, .row:hover { border-radius: 10px; }
+  #champ-rows .row { grid-template-columns: 26px auto minmax(0, 1fr) auto; } #champ-rows .tag { display: none; }
+  .st.none { grid-template-columns: minmax(0, 1fr); } .st.none .empty { width: 100%; }
+  .rank .st1 span { min-width: 0; } .rank .st1 time { white-space: nowrap; } .rank .st1 .opt { display: inline; }
+  @media (max-width: 760px) { .rank .st1 .opt { display: none; } .rank .lv { font-size: 12.5px; } #champ-rows .row { grid-template-columns: 22px auto minmax(0, 1fr) auto; } }
+  @media (max-width: 760px) { #pv { left: 8px !important; right: 8px; transform: none !important; font-size: 0 !important; justify-content: space-between; max-width: none !important; } #pv select, #pv button { font-size: 13px; min-width: 0; } #pv select { flex: 1; } }
+
+  /* boxes next to each other: same top, same bottom */
+  .g-main { align-items: stretch; } .g-main > .card { display: flex; flex-direction: column; } .g-main .rows { display: flex; flex-direction: column; flex: 1 1 auto; } .g-main .row { flex: 1 0 auto; max-height: 62px; } .note:empty { display: none; }
+  #champ-rows { flex: 1 1 auto; display: flex; flex-direction: column; } #champ-rows .crown-row { flex: none; } .more { align-self: flex-start; }
+  .card-h.tools { flex-wrap: nowrap; } .card-h.tools .find { flex: 1 1 auto; width: auto; min-width: 0; } #leaderboard .card-h { min-height: 40px; }
+  .ev[hidden] { display: none; } .ev.last { border-bottom: 0; }
+  @media (min-width: 981px) {
+    .feed { display: flex; flex-direction: column; flex: 1 1 0px; min-height: 320px; overflow: hidden; } .ev { flex: 1 0 auto; max-height: 92px; } .feed.fit .ev { flex: none; } .feed .empty { margin: 0; }
+    #board { min-height: 510px; }
+    .hero.in { align-items: stretch; grid-template-rows: auto 1fr; gap: 16px 20px; } #hero-now { grid-column: 1 / -1; } .hero.in #hero-main { display: grid; min-width: 0; }
+    .hero.in .person { display: flex; flex-direction: column; } .hero.in .me-b { flex: 1 1 auto; display: flex; flex-direction: column; } .hero.in .chart { flex: 1 1 auto; display: flex; flex-direction: column; } .hero.in .hcol { flex: 1 1 66px; min-height: 66px; height: auto; max-height: 150px; } .hero.in .hcol i { height: auto; align-self: stretch; } .hero.in .since { margin-top: auto; padding-top: 14px; }
+    .hero.in .side { grid-template-rows: auto 1fr; } .side:has(#rivals[hidden]) .goal { grid-row: 1 / -1; } #rivals:not([hidden]) { display: flex; flex-direction: column; } .riv { flex: 1 1 0px; min-height: 206px; overflow: hidden; display: flex; flex-direction: column; } .riv > * { flex: 1 1 auto; max-height: 82px; }
+  }
+  @media (max-width: 760px) { .card-h.tools { flex-wrap: wrap; } .card-h.tools .find { flex: 1 1 100%; } }
+
+  .reveal > h1:first-child { margin-top: 0; }
+  /* since your last visit, share */
+  #hero-now { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; } .share { margin-left: auto; height: 36px; } .btn svg.i { width: 15px; height: 15px; }
+  .gain { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 36px; padding: 5px 14px; border-radius: 12px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 13.5px; font-weight: 500; color: var(--muted); } .gain b { color: var(--text); font-weight: 600; } .gain b:first-of-type { color: var(--accent); }
+  /* the player card */
+  #card { width: min(760px, calc(100vw - 28px)); } .cd { padding: 26px; } .cd h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.03em; } .cd p { margin: 6px 48px 18px 0; color: var(--muted); font-size: 14px; } .cd-pic { aspect-ratio: 1200 / 675; border-radius: 14px; overflow: hidden; background: #0C0B11; border: 1px solid var(--border); } .cd-pic img { display: block; width: 100%; height: 100%; } .cd-pic img:not([src]) { visibility: hidden; } .cd .cta { margin-top: 18px; } .btn:disabled { opacity: .5; }
+  /* the rank-up */
+  #moment { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0; background: rgba(8,7,12,.965); color: #F4F4F6; overflow: hidden; outline: none; animation: dim .35s ease; } #moment::backdrop { background: none; backdrop-filter: blur(10px); } @keyframes dim { from { opacity: 0; } }
+  .mo { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; } .mo-gem { position: relative; width: 260px; height: 270px; flex: none; } .mo-gem canvas { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; pointer-events: none; }
+  .mo-t { position: relative; padding: 0 20px; } .mo-t > * { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .8s cubic-bezier(.2,.8,.2,1); } .done .mo-t > * { opacity: 1; transform: none; } .mo-t > :nth-child(2) { transition-delay: .08s; } .mo-t > :nth-child(3) { transition-delay: .16s; } .mo-t > :nth-child(4) { transition-delay: .3s; }
+  .mo-t p { margin: 0; color: #A2A2AE; font-size: 16px; } .mo-t h2 { margin: 6px 0 10px; font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1.02; font-weight: 750; letter-spacing: -.045em; color: var(--c1); } .mo-t .cta { justify-content: center; margin-top: 30px; } .mo-t .btn { background: rgba(255,255,255,.08); color: #F4F4F6; border: 1px solid rgba(255,255,255,.14); } .mo-t .btn.primary { background: #A78BFA; color: #0B0B0F; border-color: transparent; }
+  @media (max-width: 760px) { .share { margin-left: 0; } .cd { padding: 18px; } .cd h3 { font-size: 19px; } .mo-gem { width: 220px; height: 220px; } .cd .cta .btn { flex: 1; } }
+  @media (prefers-reduced-motion: reduce) { #moment, .mo-t > * { animation: none; transition: none; } }
+  /* living gems */
+  .gl { position: relative; } .gl canvas { position: absolute; left: -15%; top: -15%; width: 130%; height: 130%; pointer-events: none; }
+  /* card styles */
+  .stys { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; padding: 3px; scrollbar-width: thin; } .sty { position: relative; flex: 0 0 112px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; } .sty canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 9px; box-shadow: 0 0 0 1px var(--border); transition: box-shadow .15s, opacity .15s; } .sty span { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 550; color: var(--muted); } .sty.on canvas { box-shadow: 0 0 0 2.5px var(--accent); } .sty.on span { color: var(--text); font-weight: 650; } .sty:not(:disabled):hover canvas { box-shadow: 0 0 0 2px var(--accent-line); } .sty.on:hover canvas { box-shadow: 0 0 0 2.5px var(--accent) !important; } .sty:disabled { cursor: default; } .sty:disabled canvas { opacity: .3; } .sty i { position: absolute; left: 0; right: 0; top: 22px; display: grid; place-items: center; color: var(--text); } .sty i svg { width: 17px; height: 17px; }
+  /* secret badges */
+  .sec-h.sub { margin: 40px 0 18px; } .sec-h.sub h3 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.03em; } .sec-h.sub p { margin-top: 6px; font-size: 14.5px; }
+  .secret.dark { border-style: dashed; border-color: var(--border-2); background: transparent; } .secret.dark .bi { border-style: dashed; } .secret.dark b { letter-spacing: .08em; } .secret .own { align-items: center; padding-top: 10px; }
+  .finder { display: inline-flex; align-items: center; gap: 7px; min-width: 0; border: 0; padding: 0; background: none; color: var(--muted); font-size: 12.5px; cursor: pointer; } .finder span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .finder:hover { color: var(--text); } .secret .yes { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  @media (min-width: 700px) { .stys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 10px; overflow: visible; padding: 0; } .sty { flex: none; } .sty i { top: 26px; } #card { width: min(720px, calc(100vw - 28px)); } }
+  /* while the numbers are on their way */
+  .sk { position: relative; overflow: hidden; border-radius: 9px; background: var(--subtle); margin: 0 0 14px; } .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 5%, transparent), transparent); transform: translateX(-100%); animation: sheen 1.5s ease-in-out infinite; } @keyframes sheen { to { transform: translateX(100%); } } .sk.box { border-radius: 16px; margin: 0; } .sk.w4 { width: 40%; } .sk.w5 { width: 50%; } .sk.w6 { width: 62%; } .sk.w8 { width: 78%; } .rows .sk, #champ-rows .sk { flex: none; margin: 7px 0; } .feed .sk { margin: 10px 0; } .wait .me-b { display: grid; align-content: start; gap: 22px; padding-top: 22px; } .wait .sk { margin: 0; } .wait .me-name + .sk { margin-top: 8px; } #race-left:empty, #badge-more:empty, #secret-n:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .sk::after { animation: none; } }
+  /* the phone: the same things on far fewer screens */
+  @media (max-width: 760px) {
+    .goal-foot .opt { display: none; } .goal-foot span { white-space: nowrap; }
+    .next { display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 0 18px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 18px; } .next::-webkit-scrollbar, .ranks::-webkit-scrollbar { display: none; } .nx { flex: 0 0 148px; scroll-snap-align: start; }
+    .ranks { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; } .rank, .ranks .sk { flex: 0 0 168px; scroll-snap-align: start; }
+    #champ-rows .row:nth-child(n+5) { display: none; } .block { padding-top: 26px; padding-bottom: 26px; }
   }
 </style>
 </head>
@@ -290,55 +292,57 @@
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top" aria-label="HUB"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14M7 14l5-5 5 5"/></svg></span><span class="word">HUB</span></a>
-    <nav class="links" aria-label="Sections"><a href="#race">Race</a><a href="#leaderboard">Leaderboard</a><a href="#fame">Hall of Fame</a><a href="#badges">Badges</a><a href="#how">Guide</a></nav>
-    <div id="auth"></div>
+    <nav class="links" aria-label="Sections"><a href="#streams">Streams</a><a href="#race">Race</a><a href="#leaderboard">Leaderboard</a><a href="#ranks">Ranks</a><a href="#badges">Badges</a><a href="#fame">Hall of Fame</a><a href="#how">Guide</a></nav>
+    <div class="nav-r"><button class="icon-btn" id="theme" type="button" aria-label="Light or dark"></button><div id="auth"></div></div>
   </div>
 </header>
-
 <main id="top">
-  <section class="wrap hero" id="hero">
-    <div id="hero-main"></div>
-    <aside class="card goal reveal" id="goal" aria-live="polite"><div class="empty">Loading the community goal...</div></aside>
+  <div class="stage">
+    <section class="wrap hero" id="hero">
+      <div id="hero-now" hidden></div>
+      <div id="hero-main"></div>
+      <aside class="side"><div class="card goal reveal" id="goal" aria-live="polite"><div class="empty">Loading the community goal...</div></div><div class="card" id="rivals" hidden></div></aside>
+    </section>
+    <div class="wrap"><div class="band" id="band" aria-label="The community in numbers"></div></div>
+  </div>
+
+  <section class="block wrap" id="streams">
+    <div class="sec-h"><div><h2 id="st-title">Last Stream</h2><p id="st-sub"></p></div>
+      <div class="st-nav"><button class="icon-btn" id="st-prev" type="button" aria-label="Earlier stream"></button><button class="icon-btn" id="st-next" type="button" aria-label="Later stream"></button></div></div>
+    <div class="card st" id="st"></div>
   </section>
 
   <section class="block wrap" id="race">
     <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top 5 get VIP next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
-    <div class="race-grid">
-      <div class="card">
-        <div class="card-h"><div><h3>VIP Race</h3><div class="sub">All XP this month. The top 5 get VIP.</div></div></div>
-        <div class="rows" id="race-rows"></div>
-        <div class="mine-place" id="race-mine"></div>
-      </div>
-      <div class="card">
-        <div class="card-h"><div><h3>Chatter of the Month</h3><div class="sub">XP from chatting only. Wins a gifted sub.</div></div></div>
-        <div id="champ-rows"></div>
-      </div>
+    <div class="g-main">
+      <div class="card"><div class="card-h"><h3>VIP Race</h3><span class="sub">All XP this month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p></div>
+      <div class="card"><div class="card-h"><h3>Chatter of the Month</h3><span class="sub">Only XP from chatting</span></div><div id="champ-rows"></div></div>
     </div>
   </section>
 
   <section class="block wrap" id="leaderboard">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-h"><div><h2>Leaderboard</h2><div class="sub" id="board-sub"></div></div>
-          <div class="seg" role="tablist" aria-label="Choose a list" id="seg"></div></div>
-        <div class="rows" id="board"></div>
-        <button class="btn ghost more" id="board-more" type="button" hidden></button>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Level-Ups</h2><span class="sub">Latest</span></div>
-        <div class="ups" id="ups"></div>
-      </div>
+    <div class="sec-h"><div><h2>Leaderboard</h2><p id="board-sub"></p></div></div>
+    <div class="g-main">
+      <div class="card"><div class="card-h tools"><input class="find" id="find" type="search" placeholder="Find a name" aria-label="Find a name" autocomplete="off"><div class="seg" role="tablist" aria-label="Choose a list" id="seg"></div></div><div class="rows" id="board"></div><button class="btn ghost sm more" id="board-more" type="button" hidden></button></div>
+      <div class="card"><div class="card-h"><h3>What's New</h3></div><div class="feed" id="feed"></div></div>
     </div>
+  </section>
+
+  <section class="block wrap" id="ranks">
+    <div class="sec-h"><div><h2>Ranks</h2><p>Ten ranks from level 1 to level 100. The first person to reach each one keeps their name on it forever.</p></div></div>
+    <div class="ranks" id="rank-grid"></div>
+  </section>
+
+  <section class="block wrap" id="badges">
+    <div class="sec-h"><div><h2>Badges</h2><p>Earned on their own by taking part. The fewer people have one, the more it's worth.</p></div><span class="pill ok" id="badge-n" hidden></span></div>
+    <div class="badges" id="badge-grid"></div>
+    <button class="btn ghost sm more" id="badge-more" type="button"></button>
+    <div id="secrets" hidden><div class="sec-h sub"><div><h3>Secret Badges</h3><p>Nobody tells you how to get these. All you get is a hint.</p></div><span class="pill ok" id="secret-n"></span></div><div class="badges" id="secret-grid"></div></div>
   </section>
 
   <section class="block wrap" id="fame">
     <div class="sec-h"><div><h2>Hall of Fame</h2><p>The winners of every month.</p></div></div>
     <div class="fame" id="fame-grid"></div>
-  </section>
-
-  <section class="block wrap" id="badges">
-    <div class="sec-h"><div><h2>Badges</h2><p>Earned on their own by chatting during streams.</p></div></div>
-    <div class="badges" id="badge-grid"></div>
   </section>
 
   <section class="block wrap" id="how">
@@ -348,25 +352,23 @@
       <div class="step"><b>+5 XP</b><span>to both of you when you reply to someone or @ them.</span></div>
       <div class="step"><b>15 XP</b><span>for showing up, plus a streak bonus for streams in a row.</span></div>
       <div class="step"><b>Levels</b><span>Level 2 at 100 XP, 3 at 300, 4 at 600. Level 100 takes years. They never go down.</span></div>
-    </div>
-    <div class="rates">
-      <div class="rate sup"><b>50 XP</b><span>for your own sub or resub (Tier 2: 75, Tier 3: 100), and +10% XP from chatting.</span></div>
-      <div class="rate sup"><b>25 XP</b><span>for each sub you gift. 5 XP per 100 Bits or per $1 tipped.</span></div>
-      <div class="rate sup"><b>Max 300</b><span>XP a month from support. The rest is earned by showing up and chatting.</span></div>
-      <div class="rate prize"><b>Monthly</b><span>Top 5 get VIP. The Chatter of the Month gets a gifted sub.</span></div>
+      <div class="step sup"><b>50 XP</b><span>for your own sub or resub (Tier 2: 75, Tier 3: 100), and +10% XP from chatting.</span></div>
+      <div class="step sup"><b>25 XP</b><span>for each sub you gift. 5 XP per 100 Bits or per $1 tipped.</span></div>
+      <div class="step sup"><b>Max 300</b><span>XP a month from support. The rest is earned by showing up and chatting.</span></div>
+      <div class="step prize"><b>Monthly</b><span>Top 5 get VIP. The Chatter of the Month gets a gifted sub.</span></div>
     </div>
     <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!rank</code> your place in the race</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
   </section>
 </main>
-
-<footer>
-  <div class="wrap foot">
-    <span>Logging in only tells this page who you are. Nothing is saved anywhere except in your own browser.</span>
-    <nav><a href="https://www.twitch.tv/andtho_" target="_blank" rel="noopener">Twitch</a><a href="https://andtho24.github.io/Stats/" target="_blank" rel="noopener">Stats</a></nav>
-  </div>
-</footer>
-
+<footer><div class="wrap foot"><span>Logging in only tells this page who you are. Nothing is saved anywhere except in your own browser.</span>
+  <nav><a href="https://www.twitch.tv/andtho_" target="_blank" rel="noopener">Twitch</a><a href="https://discord.gg/E2NSrD4RxM" target="_blank" rel="noopener">Discord</a><a href="https://andtho24.github.io/Stats/" target="_blank" rel="noopener">Stats</a></nav></div></footer>
 <dialog id="profile" aria-label="Profile"><button class="icon-btn close" type="button" id="profile-close" aria-label="Close"></button><div id="profile-body"></div></dialog>
+<dialog id="card" aria-label="Your player card"><button class="icon-btn close" type="button" id="card-close" aria-label="Close"></button>
+  <div class="cd"><h3>Your Player Card</h3><p>Post it in Discord or on X. It is made here in your browser from your own numbers.</p><div class="cd-pic"><img id="card-pic" alt=""></div>
+  <div class="stys" id="card-styles" role="group" aria-label="Card style"></div>
+  <div class="cta"><button class="btn primary" type="button" id="card-send" hidden><span>Share</span></button><button class="btn primary" type="button" id="card-save"><span>Save picture</span></button><button class="btn ghost" type="button" id="card-copy"><span>Copy picture</span></button></div></div></dialog>
+<dialog id="moment" aria-label="New rank" tabindex="-1"><div class="mo"><div class="mo-gem"><canvas id="mo-gem"></canvas></div><div class="mo-t"><p>New rank</p><h2 id="mo-name"></h2><p id="mo-sub"></p><div class="cta"><button class="btn primary" type="button" id="mo-share">Share my card</button><button class="btn" type="button" id="mo-close">Close</button></div></div></div></dialog>
+<div id="tip" role="tooltip"></div>
 
 <script>
 (() => {
@@ -375,14 +377,19 @@
   const SUPABASE = 'https://zjihntaaroosylxdlhto.supabase.co/rest/v1/';
   const SUPABASE_KEY = 'sb_publishable_31uh4QrTKBXAIjPSpCjP1A_W3Ev0DFC';   // public key: can only read the xp_public_ views
   const TWITCH_CLIENT_ID = '3w7wz6exta6afnx0axjkufi5zlrc7j';             // the hub's Twitch app (a public ID, not a secret)
+  const TWITCH = 'https://www.twitch.tv/andtho_';
+  const FOUNDERS_UNTIL = '2026-12-31T23:00:00Z';                         // midnight in Norway on 1 January 2027: XP before this = a founding member, forever
   /* ======================================================== */
+  const PREVIEW = location.protocol === 'file:';                         // the file opened straight from a folder: preview bar, no login
 
   const $ = (id) => document.getElementById(id);
   const nf = new Intl.NumberFormat('en-US');
   const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'Europe/Oslo' });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dayShort = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const n1 = (n, one, many) => nf.format(n) + ' ' + (n === 1 ? one : many || one + 's');
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function rich(tag, cls, parts) { const e = el(tag, cls); parts.forEach((p) => e.append(Array.isArray(p) ? el('b', null, p[0]) : p)); return e; }   // ['name'] = bold
   const ICONS = {
     twitch: '<path d="M11.57 4.71h1.72v5.15h-1.72zm4.72 0H18v5.15h-1.71zM6 0 1.71 4.29v15.42h5.15V24l4.28-4.29h3.43L22.29 12V0zm14.57 11.14-3.43 3.43h-3.43l-3 3v-3H6.86V1.71h13.71z"/>',
     out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
@@ -406,49 +413,210 @@
     s.innerHTML = ICONS[name] || '';                    // fixed icons only, never text from chat
     return s;
   }
+  const svg = (d) => { const s = icon(''); s.innerHTML = d; return s; };                       // fixed shapes only
+  const SHARE = '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>', LEFT = '<path d="m15 18-6-6 6-6"/>', RIGHT = '<path d="m9 18 6-6-6-6"/>', SUN = '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', MOON = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
   const initial = (n) => (String(n).match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase();
-  function ava(name, img) {                           // Twitch profile picture when we have it, else the first letter
-    if (!img && D.profiles.length) { const p = D.profiles.find((q) => q.display_name === name); if (p && p.avatar) img = p.avatar; }
-    if (img && !/^https:\/\/static-cdn\.jtvnw\.net\//.test(img)) img = '';
-    const a = el('span', 'ava');
-    if (img) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = img; i.onerror = () => { a.textContent = initial(name); }; a.appendChild(i); }
-    else a.textContent = initial(name);
-    return a;
+
+  // ---------------------------------------------------------------- light and dark
+  const root = document.documentElement;
+  const setTheme = (t, save) => { root.dataset.theme = t; $('theme').replaceChildren(svg(t === 'dark' ? SUN : MOON)); if (save) try { localStorage.setItem('hub-theme', t); } catch (e) {} };
+  setTheme(root.dataset.theme || 'light');
+  $('theme').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+
+  // ---------------------------------------------------------------- ranks: a name and a gem for the long road to level 100
+  // (the same code is in the XP overlay, xp.html: change both)
+  const RANKS = [
+    { lv: 1, n: 'Newcomer', c: ['#C3C8D1', '#6B7280'] }, { lv: 3, n: 'Familiar Face', c: ['#8FE3B4', '#1F8A5B'] }, { lv: 5, n: 'Insider', c: ['#8ADCF2', '#1577A5'] },
+    { lv: 10, n: 'Ace', c: ['#A3B8FF', '#3453CF'] }, { lv: 20, n: 'Elite', c: ['#CDBBFF', '#6D28D9'] }, { lv: 30, n: 'Master', c: ['#FFB0E0', '#B42383'] },
+    { lv: 45, n: 'Legend', c: ['#FFCB8A', '#D0640A'] }, { lv: 60, n: 'Mythic', c: ['#FFA59C', '#C22626'] }, { lv: 80, n: 'Immortal', c: ['#FFEFB0', '#C08A05'] },
+    { lv: 100, n: 'Centurion', c: ['#D8FBFF', '#7A5CF0'] },
+  ];
+  const rankOf = (lv) => { let r = 0; RANKS.forEach((x, i) => { if (lv >= x.lv) r = i; }); return r; };
+  const xpFor = (lv) => 50 * lv * (lv - 1);
+  const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',') + ')'; };
+  const glass = (hex, a) => 'rgba(' + rgb(hex).join(',') + ',' + a + ')';
+  /* The gem: a six-sided cut stone. From Ace and up it gets points behind it: more and longer the higher the rank.
+     cut(i) gives its facets ([points, colour, see-through]) in a 64 x 64 box: the page, the card and the rank-up all draw from it. */
+  const CUTS = [];
+  function cut(i) {
+    if (CUTS[i]) return CUTS[i]; const r = RANKS[i], C = 32, out = [];
+    const at = (deg, R) => { const a = (deg - 90) * Math.PI / 180; return [C + Math.cos(a) * R, C + Math.sin(a) * R]; };
+    const poly = (p, t, op) => out.push([p, mix(r.c[0], r.c[1], Math.max(0, Math.min(1, t))), op || 1]);
+    const lit = (deg) => .5 + .5 * Math.cos((deg - 135) * Math.PI / 180);                         // 0 = towards the light (top left), 1 = away
+    const spike = (deg, R, half) => { const t = at(deg, R), c = at(deg, 10); poly([t, at(deg - half, 19), c], .12 + .7 * lit(deg - 40)); poly([t, at(deg + half, 19), c], .38 + .62 * lit(deg + 40)); };
+    const O = [28, 29, 27, 23.5, 23.5, 23, 22.5, 22, 21.5, 21.5][i];
+    if (i >= 8) for (let k = 0; k < 12; k++) spike(k * 30 + 15, 27, 9);
+    if (i >= 5) for (let k = 0; k < 6; k++) spike(k * 60 + 30, i >= 7 ? 30.5 : 28.5, 17);
+    if (i >= 3) for (let k = 0; k < 6; k++) spike(k * 60, i >= 6 ? 31.8 : 30.5, i >= 4 ? 17 : 12);
+    if (i === 2) for (let k = 0; k < 6; k++) spike(k * 60 + 30, 28.5, 24);
+    for (let k = 0; k < 6; k++) {
+      const d = k * 60 + 30, a = at(k * 60, O), b = at(k * 60 + 60, O), M = O * .62, m0 = at(d - 60, M), m1 = at(d, M);
+      poly([a, b, m1], .02 + .9 * lit(d)); poly([a, m1, m0], .22 + .78 * lit(k * 60));
+    }
+    for (let k = 0; k < 6; k++) poly([[C, C], at(k * 60 + 30, O * .62), at(k * 60 + 90, O * .62)], .8);
+    poly([at(210, O * .62), at(270, O * .62), at(330, O * .62), at(30, O * .62)], 0, .2);
+    return CUTS[i] = out;
+  }
+  function gem(i, label) {                                                                         // as a small picture in the page
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('class', 'em'); s.setAttribute('aria-hidden', 'true');
+    cut(i).forEach(([p, f, op]) => { const e = document.createElementNS(NS, 'polygon'); e.setAttribute('points', p.map((q) => q.map((v) => v.toFixed(2)).join(',')).join(' ')); e.setAttribute('fill', f); if (op < 1) e.setAttribute('opacity', op); else { e.setAttribute('stroke', f); e.setAttribute('stroke-width', '.35'); e.setAttribute('stroke-linejoin', 'round'); } s.appendChild(e); });
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', 32); t.setAttribute('y', 37.4); t.textContent = label == null ? RANKS[i].lv : label; t.style.fontSize = (String(t.textContent).length > 2 ? 11.5 : 15) + 'px'; s.appendChild(t); return s;
+  }
+  // ---- drawn on a canvas: g = the canvas, x y = the middle, S = the size
+  const facet = (g, p) => { g.beginPath(); p.forEach((q, k) => g[k ? 'lineTo' : 'moveTo'](q[0] - 32, q[1] - 32)); g.closePath(); };
+  function number(g, label, a, z) { const s = String(label); g.save(); g.globalAlpha *= a; g.scale(z || 1, z || 1); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '800 ' + (s.length > 2 ? 11.5 : 15) + 'px Inter, "Segoe UI", sans-serif'; g.fillText(s, 0, 5.4); g.restore(); }
+  function paint(g, i, x, y, S, label) { g.save(); g.translate(x, y); g.scale(S / 64, S / 64); cut(i).forEach(([p, f, op]) => { facet(g, p); g.globalAlpha = op; g.fillStyle = f; g.fill(); if (op === 1) { g.strokeStyle = f; g.lineWidth = .35; g.lineJoin = 'round'; g.stroke(); } }); g.globalAlpha = 1; if (label != null) number(g, label, 1); g.restore(); }
+  /* The rank-up: the old gem lights up along its edges, breaks, and the pieces of the new one come together.
+     Draws one moment of it (t in seconds), so it looks the same at any speed. 0 lights up, BREAK it breaks, WHOLE the new one is done, DONE nothing moves. */
+  const BREAK = .95, WHOLE = 2.15, DONE = 3.1, lim = (v) => Math.max(0, Math.min(1, v)), out3 = (v) => 1 - Math.pow(1 - lim(v), 3), out5 = (v) => 1 - Math.pow(1 - lim(v), 5), seed = (k) => { const v = Math.sin(k * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  function sweep(g, i, t) {                                                                        // a glint across the stone, right after WHOLE
+    const w = (t - WHOLE - .02) / .75; if (w > 0 && w < 1) { g.save(); g.beginPath(); cut(i).forEach(([p, , op]) => { if (op === 1) { p.forEach((q, k) => g[k ? 'lineTo' : 'moveTo'](q[0] - 32, q[1] - 32)); g.closePath(); } }); g.clip(); g.rotate(-.4); const X = -50 + 100 * (w < .5 ? 2 * w * w : 1 - Math.pow(2 - 2 * w, 2) / 2), s = g.createLinearGradient(X - 11, 0, X + 11, 0); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.62)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(-60, -60, 120, 120); g.restore(); }
+  }
+  function shine(g, i, x, y, S, label, t) { g.save(); g.translate(x, y); g.scale(S / 64, S / 64); sweep(g, i, t); const e = (t - WHOLE + .1) / .4; number(g, label, lim(e), 1.5 - .5 * out3(e)); g.restore(); }
+  function forge(g, from, to, t, x, y, S, was, now, reach) {
+    const far = reach || 1, c = RANKS[to].c, charge = lim(t / BREAK), u = t - BREAK; g.save(); g.translate(x, y); g.scale(S / 64, S / 64);
+    const light = t < BREAK ? charge * charge * .5 : .5 * Math.exp(-u * 1.6) + .3 * out3(u / 1.2), Rg = 46 + 26 * (t < BREAK ? charge : Math.exp(-u * 2)), glow = g.createRadialGradient(0, 0, 0, 0, 0, Rg * Math.min(1, far + .1));
+    glow.addColorStop(0, glass(c[0], light)); glow.addColorStop(.45, glass(c[1], light * .42)); glow.addColorStop(1, glass(c[1], 0)); g.fillStyle = glow; g.fillRect(-Rg, -Rg, Rg * 2, Rg * 2);
+    const mid = (p) => [p.reduce((s, q) => s + q[0], 0) / p.length - 32, p.reduce((s, q) => s + q[1], 0) / p.length - 32];
+    const piece = ([p, f, op], dx, dy, rot, z, flip, a) => { const m = mid(p); g.save(); g.translate(m[0] + dx, m[1] + dy); g.rotate(rot); g.scale(z * flip, z); g.translate(-m[0], -m[1]); facet(g, p); g.globalAlpha = op * a; g.fillStyle = f; g.fill(); if (op === 1) { g.strokeStyle = f; g.lineWidth = .35; g.lineJoin = 'round'; g.stroke(); } g.restore(); };
+    if (t < BREAK) {                                                                               // the old one, with light in the cuts
+      const z = 1 + .05 * charge * charge, sh = charge * charge * .5; g.translate(Math.sin(t * 71) * sh, Math.cos(t * 83) * sh); g.scale(z, z); cut(from).forEach((q) => piece(q, 0, 0, 0, 1, 1, 1));
+      const e = Math.pow(charge, 2.2); g.globalAlpha = e; g.strokeStyle = '#fff'; g.lineWidth = .35 + .55 * e; g.lineJoin = 'round'; cut(from).forEach(([p, , op]) => { if (op === 1) { facet(g, p); g.stroke(); } }); g.globalAlpha = 1; number(g, was, 1 - e * .7);
+    } else {
+      cut(from).forEach((q, k) => {                                                                // the old pieces fly away
+        const life = u / (.85 + seed(k) * .35); if (life >= 1 || q[2] < 1) return; const m = mid(q[0]), a = Math.atan2(m[1], m[0]) + (seed(k + 3) - .5) * .5, d = (20 + seed(k + 7) * 30) * far * out3(life);
+        piece(q, Math.cos(a) * d, Math.sin(a) * d + 7 * life * life * far, (seed(k + 5) - .5) * 5 * life, 1 - .45 * life, Math.cos(life * (2 + seed(k + 9) * 4)), Math.pow(1 - life, 1.4));
+      });
+      for (let k = 0; k < 16; k++) { const life = u / (1 + seed(k + 40) * .7); if (life >= 1) continue; const a = k / 16 * Math.PI * 2 + seed(k + 41), d = (14 + seed(k + 42) * 34) * far * out3(life) + 6, w = (.5 + seed(k + 43) * .9) * (1 - life * .6); g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(Math.PI / 4 + life); g.globalAlpha = 1 - life; g.fillStyle = k % 3 ? c[0] : '#fff'; g.fillRect(-w, -w, w * 2, w * 2); g.restore(); }
+      const flash = Math.exp(-u * 15); if (flash > .02) { g.save(); g.globalAlpha = flash; g.fillStyle = '#fff'; g.beginPath(); for (let k = 0; k < 6; k++) { const a = (k * 60 - 90) * Math.PI / 180, r = 26 + u * 40 * far; g[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.restore(); }
+      const P = cut(to), z = 1 + .07 * Math.exp(-Math.max(0, t - WHOLE) * 7) * (t > WHOLE - .12 ? 1 : 0) * lim((t - WHOLE + .12) / .12); g.save(); g.scale(z, z);
+      P.forEach((q, k) => {                                                                        // the new ones come together
+        const p = (t - BREAK - .12 - seed(k + 20) * .3) / (WHOLE - BREAK - .42); if (p <= 0) return; const e = out5(p), m = mid(q[0]), a = Math.atan2(m[1], m[0]) + (seed(k + 21) - .5) * 1.2, d = (1 - e) * (24 + seed(k + 22) * 22) * far;
+        piece(q, Math.cos(a) * d, Math.sin(a) * d, (1 - e) * (seed(k + 23) - .5) * 4, .5 + .5 * e, 1 - (1 - e) * .5, lim(p * 2.4));
+      });
+      number(g, now, lim((t - WHOLE + .35) / .35), 1.5 - .5 * out3((t - WHOLE + .35) / .45)); g.restore();
+      sweep(g, to, t);
+    }
+    g.restore();
+  }
+  // ---------------------------------------------------------------- card styles: one background per rank, unlocked for good when you reach it
+  const STYLES = ['Clean', 'Facets', 'Contours', 'Lattice', 'Aurora', 'Silk', 'Sunburst', 'Shatter', 'Gilded', 'Prism'];
+  /* Draws one of them on a 1200 x 675 card. The gem sits at 930, 262, so everything grows out of that point and is calm on the left. */
+  function backdrop(g, k, rk) {
+    const W = 1200, H = 675, X = 930, Y = 262, [a, b] = RANKS[k].c, far = (x, y) => Math.hypot(x - X, y - Y), near = (x, y, r) => Math.max(0, 1 - far(x, y) / r);
+    const glowAt = (x, y, r, hex, o) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, glass(hex, o)); q.addColorStop(1, glass(hex, 0)); g.fillStyle = q; g.fillRect(0, 0, W, H); };
+    const tri = (p, f, o, line) => { g.globalAlpha = o; g.fillStyle = f; g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.closePath(); g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = .7; g.stroke(); } g.globalAlpha = 1; };
+    const mesh = (s, draw) => { const pt = (i, j) => { const e = i * 57 + j * 131 + k * 17; return [i * s - s + (seed(e) - .5) * s * .72, j * s - s + (seed(e + 7) - .5) * s * .72]; }; for (let i = 0; i < W / s + 2; i++) for (let j = 0; j < H / s + 2; j++) { const A = pt(i, j), B = pt(i + 1, j), C = pt(i + 1, j + 1), E = pt(i, j + 1); draw([A, B, C], i * 7.3 + j * 3.1); draw([A, C, E], i * 5.9 + j * 11.7 + 40); } };
+    const mid = (p) => [p.reduce((t, q) => t + q[0], 0) / p.length, p.reduce((t, q) => t + q[1], 0) / p.length];
+    g.save(); g.fillStyle = '#0C0B11'; g.fillRect(0, 0, W, H);
+    if (k === 0) { glowAt(X, 270, 640, RANKS[rk].c[1], .34); glowAt(X, 270, 300, RANKS[rk].c[0], .16); const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'), rk, X, 270, 1080); g.globalAlpha = .055; g.drawImage(c, 0, 0); g.globalAlpha = 1; }
+    if (k === 1) { glowAt(X, Y, 700, b, .3); mesh(104, (p, e) => { const m = mid(p), n = near(m[0], m[1], 900); tri(p, mix(a, b, .15 + seed(e) * .85), n * n * (.18 + seed(e + 3) * .62), glass(a, .1 * n)); }); }
+    if (k === 2) {                                                         // height lines, like a map of the sea floor
+      glowAt(X, Y, 760, b, .42); const f = (x, y) => Math.sin(x * .0061 + 1.3) * Math.cos(y * .0083 - .6) + .62 * Math.sin((x + y) * .0072 + 2.1) + .5 * Math.cos(x * .0036 - y * .0101) - far(x, y) * .0016, s = 9; g.lineCap = 'round';
+      for (let L = -3.2; L < 2; L += .155) { const strong = Math.round((L + 3.2) / .155) % 5 === 0; for (let x = 0; x < W; x += s) for (let y = 0; y < H; y += s) { const v = [f(x, y), f(x + s, y), f(x + s, y + s), f(x, y + s)], P = [], cut2 = (i, j, p, q) => { if ((v[i] < L) !== (v[j] < L)) { const t = (L - v[i]) / (v[j] - v[i]); P.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }; const c = [[x, y], [x + s, y], [x + s, y + s], [x, y + s]]; cut2(0, 1, c[0], c[1]); cut2(1, 2, c[1], c[2]); cut2(2, 3, c[2], c[3]); cut2(3, 0, c[3], c[0]); if (P.length >= 2) { g.strokeStyle = glass(a, (strong ? .62 : .3) * (.25 + .75 * near(x, y, 1000))); g.lineWidth = strong ? 1.6 : .9; g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); g.stroke(); } } }
+    }
+    if (k === 3) {                                                         // a triangle lattice, some panes lit
+      glowAt(X, Y, 720, b, .4); const s = 66, h = s * .866; for (let j = -1; j < H / h + 1; j++) for (let i = -1; i < W / s + 2; i++) { const x = i * s + (j % 2 ? s / 2 : 0), y = j * h, up = [[x, y + h], [x + s, y + h], [x + s / 2, y]], dn = [[x + s / 2, y], [x + s * 1.5, y], [x + s, y + h]]; [up, dn].forEach((p, q) => { const m = mid(p), n = near(m[0], m[1], 860), e = seed(i * 31 + j * 77 + q * 13); g.strokeStyle = glass(a, .05 + .34 * n * n); g.lineWidth = 1; g.beginPath(); p.forEach((c, t) => g[t ? 'lineTo' : 'moveTo'](c[0], c[1])); g.closePath(); g.stroke(); if (e > .62) tri(p, mix(a, b, seed(i * 3 + j * 5 + q)), n * n * (e - .55) * 1.5); }); }
+    }
+    if (k === 4) {                                                         // curtains of light
+      glowAt(X, 80, 760, b, .5); g.globalCompositeOperation = 'lighter'; [[.0042, 1.2, 250, 330, a, .05], [.0061, 3.4, 330, 300, b, .085], [.0035, 5.2, 180, 420, '#5B7CFF', .05], [.0078, .4, 400, 240, a, .035]].forEach(([w, ph, y0, len, c, o]) => { for (let x = 0; x < W; x += 2) { const y = y0 + Math.sin(x * w + ph) * 86 + Math.sin(x * w * 2.7 + ph * 2) * 30, l = len * (.62 + .38 * Math.sin(x * .021 + ph) * Math.sin(x * .0073)), n = .16 + .84 * Math.min(1, x / 820), q = g.createLinearGradient(0, y - l, 0, y + 46); q.addColorStop(0, glass(c, 0)); q.addColorStop(.78, glass(c, o * n * (1.6 + seed(x) * 1.2))); q.addColorStop(1, glass(c, 0)); g.fillStyle = q; g.fillRect(x, y - l, 3, l + 46); } }); g.globalCompositeOperation = 'source-over';
+    }
+    if (k === 5) {                                                         // folds of silk, made of fine threads
+      glowAt(X, Y, 760, b, .42); g.lineWidth = 1.05; for (let n = 0; n < 150; n++) { const t = n / 149, w = Math.sin(t * Math.PI); g.strokeStyle = mix(a, b, Math.abs(Math.sin(t * 9.5)) * .9).replace('rgb', 'rgba').replace(')', ',' + (.1 + .34 * w * Math.pow(Math.abs(Math.cos(t * 9.5)), 1.4)).toFixed(3) + ')'); g.beginPath(); g.moveTo(260 + t * 300, H + 30); g.bezierCurveTo(500 + Math.sin(t * 6) * 150, 470 - t * 330, 760 + t * 300, 760 - t * 610, 880 + Math.sin(t * 4.4 + 1) * 170, 250 - t * 90); g.bezierCurveTo(960 + t * 130, 60 + t * 60, 1090 - t * 90, -90 + t * 330, W + 40, 60 + t * 470); g.stroke(); }
+    }
+    if (k === 6) {                                                         // a low sun behind the gem
+      glowAt(X, Y, 860, b, .55); for (let n = 0; n < 44; n++) { const t = n / 44 * Math.PI * 2 + .04, w = (n % 2 ? .052 : .03) + seed(n + 4) * .03, l = 1250, q = g.createRadialGradient(X, Y, 110, X, Y, n % 2 ? 900 : 620); q.addColorStop(0, glass(a, .34)); q.addColorStop(.5, glass(b, .17)); q.addColorStop(1, glass(b, 0)); g.fillStyle = q; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(t - w) * l, Y + Math.sin(t - w) * l); g.lineTo(X + Math.cos(t + w) * l, Y + Math.sin(t + w) * l); g.closePath(); g.fill(); }
+      for (let n = 0; n < 90; n++) { const t = seed(n + 60) * 6.283, d = 190 + seed(n + 160) * 620, s = 1.2 + seed(n + 260) * 3.6; g.save(); g.translate(X + Math.cos(t) * d, Y + Math.sin(t) * d * .8); g.rotate(Math.PI / 4); g.globalAlpha = (1 - d / 860) * (.3 + seed(n + 360) * .7); g.fillStyle = n % 3 ? a : '#fff'; g.fillRect(-s / 2, -s / 2, s, s); g.restore(); }
+    }
+    if (k === 7) {                                                         // glass, broken from the middle
+      glowAt(X, Y, 760, b, .62); const R = [150, 235, 345, 490, 680, 930, 1300], N = 17, at = (i, r) => { const e = ((i % N) + N) % N, t = (e + (seed(e * 5 + 2) - .5) * .7 + (seed(e * 7 + r * 3) - .5) * .34) / N * Math.PI * 2, d = R[r] * (1 + (seed(e * 11 + r * 19) - .5) * .3); return [X + Math.cos(t) * d, Y + Math.sin(t) * d]; };
+      for (let r = 0; r < R.length - 1; r++) for (let i = 0; i < N; i++) { const q = [at(i, r), at(i + 1, r), at(i + 1, r + 1), at(i, r + 1)], split = seed(i * 3 + r * 29) > .45 ? [[q[0], q[1], q[2]], [q[0], q[2], q[3]]] : [[q[0], q[1], q[3]], [q[1], q[2], q[3]]]; split.forEach((p, h) => { const m = mid(p), n = near(m[0], m[1], 1000), e = seed(i * 41 + r * 13 + h * 7), P = p.map((c) => [m[0] + (c[0] - m[0]) * .955, m[1] + (c[1] - m[1]) * .955]); tri(P, mix(a, b, .1 + e * .9), n * (.1 + e * e * .72), glass(a, .55 * n)); }); }
+    }
+    if (k === 8) {                                                         // gold leaf, art deco fans
+      glowAt(X, Y, 820, b, .4); const r = 94; g.lineWidth = 1.25; for (let j = 12; j >= -1; j--) for (let i = -1; i < W / (r * 2) + 2; i++) { const x = i * r * 2 + (j % 2 ? r : 0), y = j * r * .56 + r * .5, n = .1 + .9 * Math.pow(near(x, y, 980), 1.3); g.fillStyle = '#0D0B0A'; g.beginPath(); g.moveTo(x - r, y); g.arc(x, y, r, Math.PI, 0); g.closePath(); g.fill(); const q = g.createLinearGradient(x - r, y - r, x + r, y); q.addColorStop(0, glass(a, .3 * n)); q.addColorStop(1, glass(b, .1 * n)); g.fillStyle = q; g.fill(); for (let t = 1; t > .1; t -= .17) { g.strokeStyle = glass(t > .9 ? a : b, (t > .9 ? .95 : .72) * n); g.beginPath(); g.arc(x, y, r * t, Math.PI, 0); g.stroke(); } }
+      glowAt(X, Y, 300, a, .22);
+    }
+    if (k === 9) {                                                         // every colour at once
+      const hue = (x, y) => { const C = ['#8EF0FF', '#7AA2FF', '#B18CFF', '#FF9BE0', '#FFC48A', '#C9FFD9'], t = ((x * .0036 + y * .0052 + Math.sin(x * .004) * .5) % C.length + C.length) % C.length, i = Math.floor(t); return mix(C[i], C[(i + 1) % C.length], t - i); }; glowAt(X, Y, 900, '#7A5CF0', .6);
+      mesh(92, (p, e) => { const m = mid(p), n = near(m[0], m[1], 1080), s = seed(e + 9); tri(p, hue(m[0], m[1]), Math.pow(n, .7) * (.24 + s * .72), 'rgba(255,255,255,' + (.2 * n).toFixed(3) + ')'); }); for (let n = 0; n < 70; n++) { const x = 480 + seed(n + 500) * 720, y = seed(n + 600) * H, s = 1.4 + seed(n + 700) * 3.8; g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.globalAlpha = .25 + seed(n + 800) * .7; g.fillStyle = '#fff'; g.fillRect(-s / 2, -s / 2, s, s); g.restore(); }
+    }
+    // the same calm on every card: dark where the words are, and a soft pool behind the gem and its name
+    let q = g.createLinearGradient(0, 0, 780, 0); q.addColorStop(0, 'rgba(12,11,17,.94)'); q.addColorStop(.62, 'rgba(12,11,17,.7)'); q.addColorStop(1, 'rgba(12,11,17,0)'); if (k) { g.fillStyle = q; g.fillRect(0, 0, W, H); q = g.createRadialGradient(X, 400, 40, X, 400, 330); q.addColorStop(0, k > 7 ? 'rgba(12,11,17,.86)' : 'rgba(12,11,17,.66)'); q.addColorStop(.45, k > 7 ? 'rgba(12,11,17,.6)' : 'rgba(12,11,17,.45)'); q.addColorStop(1, 'rgba(12,11,17,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); q = g.createLinearGradient(0, 540, 0, H); q.addColorStop(0, 'rgba(12,11,17,0)'); q.addColorStop(.6, 'rgba(12,11,17,.72)'); q.addColorStop(1, 'rgba(12,11,17,.86)'); g.fillStyle = q; g.fillRect(0, 540, W, H - 540); }
+    if (!k) glowAt(60, 700, 560, '#7C3AED', .2); g.restore();
   }
 
+  // ---- living gems: the same stone with real depth. It leans towards the mouse, and the light moves over the facets as it turns.
+  const SHAPE = [];
+  function shape(i) {                                                      // the flat facets of cut(i), with a height for every corner
+    if (SHAPE[i]) return SHAPE[i]; const O = [28, 29, 27, 23.5, 23.5, 23, 22.5, 22, 21.5, 21.5][i], H = O * .46, R = (p) => Math.hypot(p[0] - 32, p[1] - 32);
+    return SHAPE[i] = cut(i).map(([p, f, op]) => { const spike = p.some((q) => R(q) > O + 1), P = p.map((q) => [q[0] - 32, q[1] - 32, spike ? (R(q) > O + 1 ? -2 : R(q) < 12 ? 5 : 1) : R(q) > O - 1 ? 0 : H]); return { P, f, op, n: normal(P[0], P[1], P[2]) }; });
+  }
+  const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  function normal(a, b, c) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = unit([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]); return n[2] < 0 ? [-n[0], -n[1], -n[2]] : n; }
+  const RGB = {}, blend = (f, a) => { const c = RGB[f] || (RGB[f] = f.match(/\d+/g).map(Number)), to = a > 0 ? [255, 255, 255] : [5, 3, 12], k = Math.abs(a); return 'rgb(' + c.map((v, i) => Math.round(v + (to[i] - v) * k)).join(',') + ')'; };
+  const LIGHT = unit([-.5, -.62, .62]), HALF = unit([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
+  function turned(g, i, x, y, S, label, yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), rot = (p) => { const X = p[0] * cy + p[2] * sy, Z = -p[0] * sy + p[2] * cy; return [X, p[1] * cp - Z * sp, p[1] * sp + Z * cp]; };
+    g.save(); g.translate(x, y); g.scale(S / 64, S / 64); g.lineJoin = 'round';
+    shape(i).forEach(({ P, f, op, n }) => {
+      const Q = P.map((p) => { const q = rot(p), k = 1 + q[2] / 240; return [q[0] * k, q[1] * k]; }); g.beginPath(); Q.forEach((q, k) => g[k ? 'lineTo' : 'moveTo'](q[0], q[1])); g.closePath(); const m = rot(n), d = dot(m, LIGHT) - dot(n, LIGHT), s = Math.pow(Math.max(0, dot(m, HALF)), 26) - Math.pow(Math.max(0, dot(n, HALF)), 26);
+      g.globalAlpha = op; g.fillStyle = g.strokeStyle = blend(f, Math.max(-.5, Math.min(.72, d * .75 + Math.max(0, s) * .55))); g.fill(); if (op < 1) return; g.lineWidth = .4; g.stroke();
+    });
+    g.globalAlpha = 1; const H = [28, 29, 27, 23.5, 23.5, 23, 22.5, 22, 21.5, 21.5][i] * .46, c = rot([0, 0, H]); g.transform(cy, sy * sp, 0, cp, c[0], c[1]); number(g, label, 1); g.restore();
+  }
+  const GEMS = new Set(), still0 = matchMedia('(prefers-reduced-motion: reduce)').matches, MOUSE = { x: -1e4, y: -1e4 }; let gemRun = false;
+  function liveGem(i, label, alone) {                                      // alone = it also sways a little by itself
+    const w = el('span', 'em gl'), c = el('canvas'), o = { w, c, g: c.getContext('2d'), i, label: label == null ? RANKS[i].lv : label, alone, a: 0, b: 0, va: 0, vb: 0, born: performance.now(), last: '' }; w.setAttribute('aria-hidden', 'true'); c.width = c.height = 260; w.appendChild(c); drawGem(o); GEMS.add(o); if (!still0) wake(); return w;
+  }
+  function drawGem(o) { const k = o.a.toFixed(3) + '|' + o.b.toFixed(3); if (k === o.last) return; o.last = k; o.g.setTransform(1, 0, 0, 1, 0, 0); o.g.clearRect(0, 0, 260, 260); turned(o.g, o.i, 130, 130, 200, o.label, o.a, o.b); }
+  function wake() { if (!gemRun) { gemRun = true; requestAnimationFrame(gemLoop); } }
+  function gemLoop(ts) {
+    let busy = false; const vh = innerHeight; GEMS.forEach((o) => {
+      if (!o.w.isConnected) { if (performance.now() - o.born > 3000) GEMS.delete(o); else busy = true; return; } const r = o.w.getBoundingClientRect(); if (r.bottom < -40 || r.top > vh + 40 || !r.width) { if (o.alone) busy = true; return; }
+      const dx = MOUSE.x - (r.left + r.width / 2), dy = MOUSE.y - (r.top + r.height / 2), d = Math.hypot(dx, dy), pull = Math.max(0, 1 - d / 620), ta = Math.max(-1, Math.min(1, dx / 170)) * .62 * pull + (o.alone ? Math.sin(ts / 1500) * .2 * (1 - pull) : 0), tb = -Math.max(-1, Math.min(1, dy / 170)) * .5 * pull + (o.alone ? Math.cos(ts / 1900) * .13 * (1 - pull) : 0);
+      o.va = (o.va + (ta - o.a) * .055) * .8; o.vb = (o.vb + (tb - o.b) * .055) * .8; o.a += o.va; o.b += o.vb; drawGem(o); if (o.alone || Math.abs(o.va) + Math.abs(o.vb) + Math.abs(ta - o.a) + Math.abs(tb - o.b) > .002) busy = true;
+    }); if (busy) requestAnimationFrame(gemLoop); else gemRun = false;
+  }
+  if (!still0) { addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; MOUSE.x = e.clientX; MOUSE.y = e.clientY; wake(); }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { MOUSE.x = MOUSE.y = -1e4; wake(); }); addEventListener('scroll', () => wake(), { passive: true }); }
+  if (document.fonts && document.fonts.load) document.fonts.load('800 15px Inter').then(() => GEMS.forEach((o) => { o.last = ''; drawGem(o); })).catch(() => {});
+
   // ---------------------------------------------------------------- data (read-only public views)
-  const D = { ok: false, error: false, profiles: [], monthly: [], goals: [], ups: [], sessions: [], fame: [], seen: {} };
+  const D = { ok: false, error: false, profiles: [], monthly: [], goals: [], ups: [], firsts: {}, sessions: [], fame: [], att: {}, next: null };
   const get = (path) => fetch(SUPABASE + path, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-  function osloMonth() {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
-    return p.find((x) => x.type === 'year').value + '-' + p.find((x) => x.type === 'month').value;
-  }
+  const osloParts = (d) => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d); return (t) => p.find((x) => x.type === t).value; };
+  const osloMonth = (d) => { const g = osloParts(d || new Date()); return g('year') + '-' + g('month'); };
   function load() {
     return Promise.all([
       get('xp_public_profiles?select=*&order=total_xp.desc,display_name.asc&limit=1000'),
-      get('xp_public_monthly?select=twitch_id,display_name,xp,chat_xp&month=eq.' + osloMonth() + '&order=xp.desc,display_name.asc&limit=100')
-        .catch(() => get('xp_public_monthly?select=twitch_id,display_name,xp&month=eq.' + osloMonth() + '&order=xp.desc,display_name.asc&limit=100')),
+      get('xp_public_monthly?select=twitch_id,display_name,xp,chat_xp&month=eq.' + osloMonth() + '&order=xp.desc,display_name.asc&limit=200'),
       get('xp_public_goals?select=id,title,target,status,created_at,finished_at,current_xp,helpers,helpers_count&order=created_at.desc'),
-      get('xp_public_levelups?select=*&order=reached_at.desc&limit=8'),
+      get('xp_public_levelups?select=*&order=reached_at.desc&limit=60'),
+      get('xp_public_levelups?select=*&level=in.(' + RANKS.slice(1).map((r) => r.lv).join(',') + ')&order=reached_at.asc&limit=1000').catch(() => []),
       get('xp_public_sessions?select=*&order=seq.desc&limit=20'),
       get('xp_public_hall_of_fame?select=*&order=month.desc,award.asc,rank.asc&limit=300').catch(() => []),
-    ]).then(([p, m, g, u, s, f]) => { Object.assign(D, { ok: true, error: false, profiles: p || [], monthly: m || [], goals: g || [], ups: u || [], sessions: s || [], fame: f || [] }); })
-      .then(loadLast)
-      .catch((e) => { console.error(e); D.error = !D.ok; });
+    ]).then((A) => {
+      const s = A[5], page = (from) => get('xp_public_attendance?select=twitch_id,seq,blocks,attended,xp&seq=gte.' + s[s.length - 1].seq + '&order=seq.desc,xp.desc,twitch_id.asc&limit=1000&offset=' + from).then((r) => r.length === 1000 && from < 5000 ? page(from + 1000).then((n) => r.concat(n)) : r);
+      return (s.length ? page(0).catch(() => []) : Promise.resolve([])).then((rows) => { D.stale = false; take(A, rows); if (!PREVIEW) try { localStorage.setItem(KEEP, JSON.stringify({ v: 1, at: Date.now(), month: osloMonth(), A, rows })); } catch (e) {} });
+    }).catch((e) => { console.error(e); D.error = !D.ok; });
   }
-  const byId = (id) => D.profiles.find((p) => p.twitch_id === id);
-  // XP each person earned in the latest stream, for the arrows (needs the xp column in xp_public_attendance)
-  function loadLast() {
-    const s = D.sessions[0];
-    if (!s) { D.last = null; return Promise.resolve(); }
-    return get('xp_public_attendance?select=twitch_id,xp&seq=eq.' + s.seq)
-      .then((rows) => {
-        const xp = {}; rows.forEach((r) => { xp[r.twitch_id] = +r.xp || 0; });
-        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit' }).formatToParts(new Date(s.started_at));
-        D.last = { seq: s.seq, live: !s.ended_at, xp, month: parts.find((x) => x.type === 'year').value + '-' + parts.find((x) => x.type === 'month').value };
-      })
-      .catch(() => { D.last = null; });
+  function take([p, m, g, u, first, s, f], rows) {
+    Object.assign(D, { ok: true, error: false, profiles: p, monthly: m, goals: g, ups: u, sessions: s, fame: f }); D.by = new Map(p.map((x) => [x.twitch_id, x])); D.name = new Map(p.map((x) => [x.display_name, x])); D.firsts = {};
+    first.forEach((x) => { if (!D.firsts[x.level]) D.firsts[x.level] = x; }); D.att = {}; rows.filter((r) => D.by.has(r.twitch_id)).forEach((r) => { (D.att[r.seq] = D.att[r.seq] || []).push(Object.assign(r, { xp: +r.xp || 0 })); });
+    const n = D.sessions[0]; D.last = null; if (n) { const xp = {}; (D.att[n.seq] || []).forEach((r) => { xp[r.twitch_id] = r.xp; }); D.last = { seq: n.seq, xp, month: osloMonth(new Date(n.started_at)) }; }
+  }
+  /* The numbers from last time are kept in this browser, so the page is full the moment it opens. The new ones replace them a second later. */
+  const KEEP = 'hub-data';
+  function fromLastTime() { if (PREVIEW) return false; try { const c = JSON.parse(localStorage.getItem(KEEP)); if (!c || c.v !== 1 || c.month !== osloMonth() || Date.now() - c.at > 14 * 864e5 || !Array.isArray(c.A) || c.A.length !== 7) return false; take(c.A, c.rows || []); D.stale = Date.now() - c.at > 18e4; return true; } catch (e) { return false; } }
+  const byId = (id) => D.by && D.by.get(id);
+  /* Live = the newest stream has no end time AND someone was seen in chat lately. (If the PC is turned off right after a
+     stream, that stream has no end time until the next day, so the end time alone would say "live" all night.) */
+  let fakeLive = false;
+  function liveNow() {
+    const s = D.sessions[0]; if (!s || D.stale) return null; if (fakeLive) return s;
+    if (s.ended_at || Date.now() - Date.parse(s.started_at) > 16 * 36e5) return null;
+    const seen = Math.max(...D.profiles.map((p) => Date.parse(p.last_seen) || 0), 0);
+    return Date.now() - Math.max(seen, Date.parse(s.started_at)) < 20 * 6e4 ? s : null;
   }
   /* Places gained since the latest stream: rank now vs rank with that stream's XP taken away.
      items: [{id, name, val}] in the order shown. Returns id -> {d, isNew}. */
@@ -475,6 +643,7 @@
     return c;
   }
 
+
   // ---------------------------------------------------------------- Twitch login (implicit flow, no permissions)
   const S_KEY = 'andtho-hub-login';
   let me = null;                                       // { id, login, name, img, token, exp }
@@ -482,13 +651,13 @@
   if (me && (!me.exp || me.exp < Date.now())) { me = null; try { localStorage.removeItem(S_KEY); } catch (e) {} }
   const redirect = () => location.origin + location.pathname.replace(/index\.html$/, '');
   function login() {
-    if (!TWITCH_CLIENT_ID) { alertLogin(); return; }
+    if (!TWITCH_CLIENT_ID || PREVIEW) { alertLogin(); return; }
     const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
     try { sessionStorage.setItem(S_KEY + '-state', state); } catch (e) {}
     location.href = 'https://id.twitch.tv/oauth2/authorize?response_type=token&scope=&client_id=' + encodeURIComponent(TWITCH_CLIENT_ID) +
       '&redirect_uri=' + encodeURIComponent(redirect()) + '&state=' + state;
   }
-  function alertLogin() { const f = $('login-note'); if (f) f.textContent = 'Logging in is being set up. Try again soon.'; }
+  function alertLogin() { const f = $('login-note'); if (f) f.textContent = PREVIEW ? 'Logging in works on the real site. Use "See it as" below to look around as someone.' : 'Logging in is being set up. Try again soon.'; }
   function logout() {
     if (me && me.token && TWITCH_CLIENT_ID) {
       fetch('https://id.twitch.tv/oauth2/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -516,8 +685,40 @@
     } catch (e) { console.error(e); }
   }
 
+
+  // ---------------------------------------------------------------- small pieces
+  function ava(p, size) {                                                 // p = a profile (or just { display_name }), the ring = their rank
+    const a = el('span', 'ava ' + (size || '')), i = el('i'), name = p.display_name || p.name || '?', img = p.avatar || p.img;
+    if (p.level) { const c = RANKS[rankOf(+p.level)].c; a.style.setProperty('--c1', c[0]); a.style.setProperty('--c2', c[1]); }
+    if (img && /^https:\/\/static-cdn\.jtvnw\.net\//.test(img)) { const m = new Image(); m.alt = ''; m.loading = 'lazy'; m.referrerPolicy = 'no-referrer'; m.src = img; m.onerror = () => { i.textContent = initial(name); }; i.appendChild(m); } else i.textContent = initial(name);
+    a.appendChild(i); return a;
+  }
+  const who = (id, name) => byId(id) || (D.name && D.name.get(name)) || { display_name: name };
+  const open = (node, id) => { if (byId(id)) node.addEventListener('click', () => openProfile(id)); return node; };
+  function face(id, name, small) { const f = el('button', 'face'); f.type = 'button'; f.append(ava(who(id, name), 's20'), el('span', null, name)); if (small != null) f.appendChild(el('em', 'num', small)); return open(f, id || who(null, name).twitch_id); }
+  function rel(iso) {
+    const s = (Date.now() - Date.parse(iso)) / 1000;
+    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    const d = Math.round(s / 86400); return d === 1 ? 'Yesterday' : d < 30 ? d + ' days ago' : dayFmt.format(new Date(iso));
+  }
+  const grow = (i, pct) => { i.dataset.w = pct; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = pct + '%'; })); return i; };
+  const bar = (pct, cls) => { const b = el('div', 'bar ' + (cls || '')); b.appendChild(grow(el('i'), Math.max(0, Math.min(100, pct)))); return b; };
+  const tip = $('tip');
+  function hint(node, text) {
+    const show = () => { tip.textContent = typeof text === 'function' ? text() : text; const r = node.getBoundingClientRect(), t = tip.getBoundingClientRect(); tip.style.transform = `translate(${Math.max(8, Math.min(innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2))}px, ${Math.max(8, r.top - t.height - 8)}px)`; tip.classList.add('on'); };
+    node.addEventListener('pointerenter', show); node.addEventListener('focus', show); ['pointerleave', 'blur', 'click'].forEach((e) => node.addEventListener(e, () => tip.classList.remove('on'))); return node;
+  }
+
   // ---------------------------------------------------------------- badges
+  Object.assign(ICONS, {
+    gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+    chair: '<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+    moon: MOON, heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.1 3 5.5l7 7Z"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>', hourglass: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', peak: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>', flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  });
   const BADGES = [
+    { n: 'Founding Member', d: 'Earned XP before 1 January 2027', ic: 'gem', v: (p) => p.first_seen && Date.parse(p.first_seen) < Date.parse(FOUNDERS_UNTIL) ? 1 : 0, goal: 1, until: FOUNDERS_UNTIL },
     { n: 'Regular', d: 'Showed up in 10 streams', ic: 'radio', v: (p) => +p.streams_attended, goal: 10 },
     { n: 'Veteran', d: 'Showed up in 50 streams', ic: 'award', v: (p) => +p.streams_attended, goal: 50 },
     { n: 'On Fire', d: '5 streams in a row', ic: 'flame', v: (p) => +p.best_streak, goal: 5 },
@@ -529,306 +730,310 @@
     { n: 'Goal Helper', d: 'Helped unlock a community goal', ic: 'trophy', v: (p) => +p.goals_helped, goal: 1 },
     { n: 'Top 5', d: 'Finished a month in the top 5', ic: 'medal', v: (p) => +(p.vip_months || 0), goal: 1 },
     { n: 'Champion', d: 'Chatter of the Month', ic: 'crown', v: (p) => +(p.champion_months || 0), goal: 1 },
+    { n: 'Part of the Furniture', d: 'Showed up in 250 streams', ic: 'chair', v: (p) => +p.streams_attended, goal: 250 },
+    { n: 'Never Sleeps', d: '50 streams in a row', ic: 'moon', v: (p) => +p.best_streak, goal: 50 },
+    { n: 'Heart of Chat', d: '500 replies to other viewers', ic: 'heart', v: (p) => +p.replies, goal: 500 },
+    { n: 'Front Row', d: 'Chatted in the first 10 minutes of 75 streams', ic: 'eye', v: (p) => +p.early_streams, goal: 75 },
+    { n: 'Ultra Marathon', d: 'Active for 5 hours in one stream', ic: 'hourglass', v: (p) => +p.longest_blocks, goal: 30 },
+    { n: 'Level 25', d: 'Reached level 25 (30,000 XP)', ic: 'shield', v: (p) => +p.level, goal: 25 },
+    { n: 'Level 50', d: 'Reached level 50 (122,500 XP)', ic: 'peak', v: (p) => +p.level, goal: 50 },
+    { n: 'Goal Machine', d: 'Helped unlock 10 community goals', ic: 'flag', v: (p) => +p.goals_helped, goal: 10 },
   ];
-  const has = (b, p) => b.v(p) >= b.goal;
+  const has = (b, p) => b.v(p) >= b.goal, over = (b) => !!b.until && Date.now() >= Date.parse(b.until);      // over = no one new can get it
+  const count = (p) => BADGES.filter((b) => has(b, p)).length + ' of ' + BADGES.filter((b) => has(b, p) || !over(b)).length;
+  const bIcon = (b) => { const s = el('span', 'bi'); s.appendChild(icon(b.ic)); return s; };
 
-  // ---------------------------------------------------------------- views
+  // ---------------------------------------------------------------- top of the page
   function renderAuth() {
     const box = $('auth'); box.replaceChildren();
     if (me) {
-      const w = el('div', 'who'); w.append(ava(me.name, me.img), el('b', null, me.name));
-      const out = el('button', 'icon-btn'); out.type = 'button'; out.title = 'Log out'; out.setAttribute('aria-label', 'Log out'); out.appendChild(icon('out'));
-      out.addEventListener('click', logout); w.appendChild(out); box.appendChild(w);
-    } else {
-      const b = el('button', 'btn primary login-full'); b.type = 'button'; b.append(icon('twitch', 'tw'), el('span', null, 'Log in with Twitch'));
-      b.addEventListener('click', login); box.appendChild(b);
-    }
+      const w = el('div', 'nav-r'), b = el('button', 'who'); b.type = 'button'; b.append(ava(Object.assign({ display_name: me.name, img: me.img }, byId(me.id))), el('b', null, me.name)); b.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+      const out = el('button', 'icon-btn'); out.type = 'button'; out.title = 'Log out'; out.setAttribute('aria-label', 'Log out'); out.appendChild(icon('out')); out.addEventListener('click', logout); w.append(b, out); box.appendChild(w);
+    } else { const b = el('button', 'btn primary login-full'); b.type = 'button'; b.append(icon('twitch', 'tw'), el('span', null, 'Log in with Twitch')); b.addEventListener('click', login); box.appendChild(b); }
   }
-  function heroOut() {
-    const w = el('div', 'reveal');
-    const eb = el('div', 'eyebrow'); eb.append(el('i'), document.createTextNode('Andtho XP Hub'));
-    const h = el('h1'); h.append(document.createTextNode('Chat, level up, '), el('span', null, 'unlock streams together.'));
-    const p = el('p', 'lead', 'Earn XP by chatting during the streams on Twitch. Log in to see your level, streak and badges.');
-    const cta = el('div', 'cta');
-    const b = el('button', 'btn primary lg'); b.type = 'button'; b.append(icon('twitch', 'tw'), document.createTextNode('Log in with Twitch')); b.addEventListener('click', login);
-    const a = el('a', 'btn ghost lg', 'Guide'); a.href = '#how';
-    cta.append(b, a);
-    const f = el('div', 'fine'); f.id = 'login-note'; f.append(icon('lock'), document.createTextNode('No permissions asked. Nothing is saved except in your browser.'));
-    w.append(eb, h, p, cta, f);
-    return w;
-  }
-  function meCard(p, opts) {
-    const c = el('div', 'card reveal');
-    const name = p ? p.display_name : opts.name;
-    const top = el('div', 'me-top');
-    const t = el('div'); t.append(el('div', 'me-name', name));
-    if (p) {
-      const rank = D.profiles.indexOf(p) + 1;
-      t.appendChild(el('div', 'me-sub', '#' + rank + ' all time' + (+p.streak ? ', ' + p.streak + ' streams in a row' : '')));
-      const lv = el('div', 'lvl'); lv.append(el('small', null, 'Level'), el('b', 'num', String(p.level)));
-      top.append(ava(name, opts && opts.img), t, lv);
-    } else {
-      t.appendChild(el('div', 'me-sub', 'No XP yet'));
-      top.append(ava(name, opts && opts.img), t);
-    }
-    c.appendChild(top);
-    if (!p) {
-      c.appendChild(el('p', 'me-note', 'Chat during a stream to start earning XP: it shows up here after the stream. If you typed !hideme in chat, type !showme to show your stats again.'));
-      return c;
-    }
-    const tot = +p.total_xp, lo = +p.level_xp, hi = +p.next_level_xp;
-    const prog = el('div', 'me-prog'), bar = el('div', 'bar'), fill = el('i');
-    fill.dataset.w = (hi > lo ? Math.min(100, (tot - lo) / (hi - lo) * 100) : 100).toFixed(1) + '%'; bar.appendChild(fill);
-    const pp = el('p'); pp.append(el('span', 'num', nf.format(tot) + ' XP'), el('span', 'num', nf.format(Math.max(0, hi - tot)) + ' XP to level ' + (+p.level + 1)));
-    prog.append(bar, pp);
-    const st = el('div', 'stats');
-    [['Streak', nf.format(+p.streak)], ['Best streak', nf.format(+p.best_streak)], ['Streams', nf.format(+p.streams_attended)], ['Replies', nf.format(+p.replies)]]
-      .forEach(([k, v]) => { const s = el('div', 'stat'); s.append(el('small', null, k), el('b', 'num', v)); st.appendChild(s); });
-    // where the XP comes from
-    const parts = [['Chatting', +p.xp_chat, 'var(--accent)'], ['Replies', +p.xp_replies, 'color-mix(in srgb, var(--accent) 55%, var(--surface))'],
-      ['Showing up', +p.xp_showing_up, 'var(--gold)'], ['Support', +(p.xp_support || 0), 'var(--support)']].filter((x) => x[1] > 0);
-    const sum = parts.reduce((s, x) => s + x[1], 0) || 1;
-    const split = el('div', 'split'), leg = el('div', 'legend');
-    parts.forEach(([n, v, col]) => {
-      const seg = el('i'); seg.style.width = (v / sum * 100).toFixed(1) + '%'; seg.style.background = col; split.appendChild(seg);
-      const s = el('span'), dot = el('i'); dot.style.background = col; s.append(dot, document.createTextNode(n + ' '), el('b', null, Math.round(v / sum * 100) + '%')); leg.appendChild(s);
-    });
-    const src = el('div', 'sect'); src.append(el('div', 'mini-h', 'XP Sources'), split, leg);
-    // last 20 streams
-    const strip = el('div', 'strip'); drawStrip(p, strip);
-    const sl = el('div', 'legend');
-    [['Showed up', 'var(--accent)'], ['Chatted', 'var(--accent-line)'], ['Not there', 'var(--subtle)']].forEach(([n, col]) => { const s = el('span'), d = el('i'); d.style.background = col; s.append(d, document.createTextNode(n)); sl.appendChild(s); });
-    const ls = el('div', 'sect'); ls.append(el('div', 'mini-h', 'Last 20 Streams'), strip, sl);
-    // badges
-    const got = BADGES.filter((b) => has(b, p)), miss = BADGES.filter((b) => !has(b, p));
-    const chips = el('div', 'chips');
-    got.forEach((b) => { const x = el('span', 'chip'); x.title = b.d; x.append(icon(b.ic), document.createTextNode(b.n)); chips.appendChild(x); });
-    miss.forEach((b) => { const x = el('span', 'chip off'); x.title = b.d; x.append(icon(b.ic), document.createTextNode(b.n + ' '), el('small', 'num', Math.min(b.v(p), b.goal) + '/' + b.goal)); chips.appendChild(x); });
-    const bs = el('div', 'sect'); bs.append(el('div', 'mini-h', 'Badges ' + got.length + ' of ' + BADGES.length), chips);
-    c.append(prog, st, src, ls, bs);
-    if (p.first_seen) c.appendChild(el('p', 'me-note', 'XP counted since ' + dayFmt.format(new Date(p.first_seen)) + '.'));
-    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = fill.dataset.w; }));
-    return c;
-  }
-  function drawStrip(p, box) {
-    const sess = D.sessions.slice().sort((a, b) => a.seq - b.seq);
-    const draw = (seen) => {
-      const cells = [];
-      for (let i = 0; i < 20 - sess.length; i++) cells.push(el('i', 'none'));
-      sess.forEach((s) => { const a = seen[s.seq]; const c = el('i', a ? (a.attended ? 'att' : 'on') : ''); c.title = dayFmt.format(new Date(s.started_at)) + (a ? (a.attended ? ', showed up' : ', chatted') : ', not there'); cells.push(c); });
-      box.replaceChildren(...cells);
-    };
-    draw(D.seen[p.twitch_id] || {});
-    if (D.seen[p.twitch_id] || !sess.length) return;
-    get('xp_public_attendance?select=seq,attended&twitch_id=eq.' + encodeURIComponent(p.twitch_id) + '&seq=gte.' + sess[0].seq)
-      .then((rows) => { const m = {}; (rows || []).forEach((r) => { m[r.seq] = r; }); D.seen[p.twitch_id] = m; draw(m); }).catch(() => {});
+  function nowChip() {                                                    // only while the stream is live
+    const s = liveNow(); if (!s) return null; const a = el('a', 'now on'), r = D.att[s.seq] || []; a.href = TWITCH; a.target = '_blank'; a.rel = 'noopener';
+    a.append(el('span', 'sq'), rich('span', 'num', [['Live now'], r.length ? ', ' + n1(r.length, 'person', 'people') + ' in chat and ' + nf.format(r.reduce((t, x) => t + x.xp, 0)) + ' XP so far' : ', come say hi'])); return a;
   }
   function renderHero() {
-    const hero = $('hero'), box = $('hero-main');
-    hero.classList.toggle('in', !!me);
-    if (!me) { box.replaceChildren(heroOut()); return; }
-    const p = byId(me.id);
-    const w = el('div');
-    const eb = el('div', 'eyebrow'); eb.append(el('i'), document.createTextNode('Welcome back'));
-    eb.style.marginBottom = '14px';
-    w.append(eb, D.ok || !D.error ? meCard(p, { name: me.name, img: me.img }) : el('div', 'empty', 'Couldn’t load your stats right now.'));
-    box.replaceChildren(w);
+    const hero = $('hero'), box = $('hero-main'); hero.classList.toggle('in', !!me);
+    if (me) {
+      const N = [nowChip(), since()].filter(Boolean); if (byId(me.id)) { const b = el('button', 'btn ghost sm share'); b.type = 'button'; b.append(svg(SHARE), 'Share my card'); b.onclick = shareCard; N.push(b); } $('hero-now').hidden = false; $('hero-now').replaceChildren(...N); box.replaceChildren(!D.ok && !D.error ? waiting() : D.ok ? person(byId(me.id), { name: me.name, img: me.img, mine: true }) : el('div', 'empty', 'Couldn’t load your stats right now.')); return;
+    }
+    $('hero-now').hidden = true; $('hero-now').replaceChildren(); const w = el('div', 'reveal'), h = el('h1'); h.append('Chat, level up, ', el('span', null, 'unlock streams together.'));
+    const cta = el('div', 'cta'), b = el('button', 'btn primary lg'); b.type = 'button'; b.append(icon('twitch', 'tw'), 'Log in with Twitch'); b.addEventListener('click', login);
+    const a = el('a', 'btn ghost lg', 'How it works'); a.href = '#how'; cta.append(b, a);
+    const f = el('div', 'fine'); f.id = 'login-note'; f.append(icon('lock'), 'No permissions asked. Nothing is saved except in your browser.');
+    const live = nowChip(); if (live) w.appendChild(live); w.append(h, el('p', 'lead', 'Earn XP by chatting during the streams on Twitch. Log in to see your level, your rank and what to go for next.'), cta, f); box.replaceChildren(w);
+  }
+  /* Logged in: the people right above and below you this month (or overall, before you have XP this month). Shows as many as there is room for. */
+  const wide = () => innerWidth > 980;
+  function renderRivals() {
+    const box = $('rivals'), month = me && D.monthly.some((m) => m.twitch_id === me.id), M = month ? D.monthly.map((m) => [m.twitch_id, m.display_name, +m.xp]) : D.profiles.map((p) => [p.twitch_id, p.display_name, +p.total_xp]), at = me ? M.findIndex((m) => m[0] === me.id) : -1; box.hidden = at < 0 || M.length < 2; if (box.hidden) return;
+    const mine = M[at][2], list = el('div', 'riv'), h = el('div', 'card-h'); h.append(el('h3', null, at === 0 ? 'You\u2019re in the lead' : 'Around You'), el('span', 'sub', month ? 'This month' : 'All XP')); box.replaceChildren(h, list);
+    const room = wide() ? Math.max(3, Math.min(9, Math.floor((list.clientHeight + 4) / 66))) : 3, from = Math.max(0, Math.min(at - Math.floor(room / 2), M.length - room));
+    M.slice(from, from + room).forEach(([id, name, xp], k) => { const i = from + k, you = id === me.id, r = el(you ? 'div' : 'button', you ? 'you-row' : ''), t = el('div'), d = Math.abs(xp - mine); if (!you) r.type = 'button'; t.append(el('b', null, you ? 'You' : name), el('small', 'num', you ? '#' + (i + 1) + (month ? ' this month' : ' overall') : d === 0 ? 'Level with you' : i < at ? nf.format(d) + ' XP ahead of you' : nf.format(d) + ' XP behind you')); r.append(ava(who(id, name), 's40'), t, el('span', 'num', nf.format(xp) + ' XP')); list.appendChild(you ? r : open(r, id)); });
+  }
+  function waiting() { const c = el('div', 'card person wait'), t = el('div', 'me-top'), b = el('div', 'me-b'), n = el('div'); n.append(el('div', 'me-name', me.name), sk(15, 'w8')); t.append(ava({ display_name: me.name, img: me.img }, 's72'), n); b.append(sk(8), sk(74), sk(84), sk(66), sk(40), sk(76)); c.append(t, b); return c; }
+  function renderBand() {
+    const sum = D.profiles.reduce((t, p) => t + +p.total_xp, 0), ups = D.profiles.reduce((t, p) => t + (+p.level - 1), 0), badges = D.profiles.reduce((t, p) => t + BADGES.filter((b) => has(b, p)).length, 0);
+    $('band').replaceChildren(...[[sum, 'XP earned together'], [D.profiles.length, 'people earning XP'], [ups, 'level-ups'], [badges, 'badges earned']].map(([v, l]) => { const d = el('div'); d.append(el('b', 'num', D.ok ? nf.format(v) : '–'), el('span', null, l)); return d; }));
   }
   function renderGoal() {
-    const box = $('goal');
-    if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the community goal right now.')); return; }
-    const active = D.goals.find((g) => g.status === 'active');
-    const done = D.goals.filter((g) => g.status === 'done').sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)));
-    const g = active || done[0];
+    const box = $('goal'); if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the community goal right now.')); return; }
+    const active = D.goals.find((g) => g.status === 'active'), done = D.goals.filter((g) => g.status === 'done').sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at))), g = active || done[0];
     if (!g) { box.replaceChildren(el('div', 'empty', 'No community goal right now.')); return; }
-    const isDone = g.status === 'done', target = +g.target, cur = isDone ? target : Math.min(+g.current_xp, target);
-    const pct = Math.min(100, Math.floor(cur * 100 / target));
-    const h = el('div', 'card-h'); h.append(el('h3', null, 'Community Goal'), el('span', isDone ? 'pill gold' : 'pill ok', isDone ? 'Unlocked' : 'Active'));
-    const nums = el('div', 'goal-nums'); const n1 = el('b', 'num', pct + '%'); nums.append(n1, el('span', 'num', nf.format(cur) + ' / ' + nf.format(target) + ' XP'));
-    const bar = el('div', 'bar' + (isDone ? ' gold' : '')), fill = el('i'); bar.appendChild(fill);
-    const n = +g.helpers_count || 0;
-    const foot = el('div', 'goal-foot'); foot.append(el('span', null, isDone ? 'Reached ' + dayFmt.format(new Date(g.finished_at)) : nf.format(target - cur) + ' XP to go'),
-      el('span', null, nf.format(n) + (n === 1 ? ' person' : ' people') + (isDone ? ' helped' : ' helping')));
-    const parts = [h, el('div', 'goal-title', g.title), nums, bar, foot];
-    if (!isDone) parts.push(el('p', 'me-note', 'Everything you earn in chat goes into the goal, up to 100 XP per stream.'));
-    if (g.helpers && g.helpers.length) {
-      const hs = el('div', 'goal-helpers'); hs.appendChild(el('div', 'mini-h', 'Top helpers'));
-      const faces = el('div', 'faces');
-      g.helpers.forEach((x) => {
-        const f = el('button', 'face'); f.type = 'button'; f.append(ava(x.name), el('span', null, x.name), el('em', 'num', nf.format(+x.xp)));
-        const p = D.profiles.find((q) => q.display_name === x.name); if (p) f.addEventListener('click', () => openProfile(p.twitch_id)); faces.appendChild(f);
-      });
-      hs.appendChild(faces); parts.push(hs);
-    }
-    const earlier = done.filter((x) => x !== g);
-    if (earlier.length) {
-      const dl = el('div', 'done-list'); dl.appendChild(el('div', 'mini-h', 'Unlocked before'));
-      earlier.forEach((x) => { const r = el('div', 'done-row'); r.append(el('b', null, x.title), el('span', null, dayFmt.format(new Date(x.finished_at)))); dl.appendChild(r); });
-      parts.push(dl);
-    }
+    const isDone = g.status === 'done', target = +g.target, cur = isDone ? target : Math.min(+g.current_xp, target), pct = Math.min(100, Math.floor(cur * 100 / target));
+    const h = el('div', 'card-h'); h.append(el('h3', null, 'Community Goal'), el('span', isDone ? 'pill gold' : 'pill ok', isDone ? 'Unlocked' : 'Next unlock'));
+    const big = el('div', 'goal-big'), b = el('b', 'num', String(pct)); b.appendChild(el('small', null, '%')); big.append(b, el('span', 'num', nf.format(cur) + ' of ' + nf.format(target) + ' XP'));
+    const m = el('div', 'meter' + (isDone ? ' done' : '')); m.appendChild(grow(el('i'), isDone ? 100 : cur * 100 / target)); [25, 50, 75].forEach((x) => { const u = el('u'); u.style.left = x + '%'; m.appendChild(u); });
+    const n = +g.helpers_count || 0, since = D.sessions.filter((s) => Date.parse(s.ended_at || s.started_at) > Date.parse(g.created_at)).length, pace = since && cur ? cur / since : 0, left = pace ? Math.max(1, Math.round((target - cur) / pace)) : 0;
+    const foot = el('div', 'goal-foot'); foot.append(isDone ? el('span', null, 'Reached ' + dayFmt.format(new Date(g.finished_at))) : left && since >= 2 ? (() => { const q = rich('span', null, ['About ', [n1(left, 'more stream')]]); q.appendChild(el('span', 'opt', ' at this pace')); return q; })() : el('span', 'num', nf.format(target - cur) + ' XP to go'), rich('span', null, [[nf.format(n)], (n === 1 ? ' person' : ' people') + (isDone ? ' helped' : ' helping')]));
+    const parts = [h, el('div', 'goal-title', g.title), big, m, foot];
+    if (g.helpers && g.helpers.length) { const hs = el('div', 'goal-helpers'), fs = el('div', 'faces'); hs.appendChild(el('p', 'mini-h', isDone ? 'Helped the most' : 'Helping the most')); g.helpers.forEach((x) => fs.appendChild(face(null, x.name, nf.format(+x.xp)))); hs.appendChild(fs); parts.push(hs); }
+    const earlier = done.filter((x) => x !== g).slice(0, 5); if (earlier.length) { const dl = el('div', 'goal-helpers'); dl.appendChild(el('p', 'mini-h', 'Unlocked before')); earlier.forEach((x) => { const r = el('div', 'done-row'); r.append(el('b', null, x.title), el('span', null, dayFmt.format(new Date(x.finished_at)))); dl.appendChild(r); }); parts.push(dl); }
     box.replaceChildren(...parts);
-    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = (isDone ? 100 : cur * 100 / target) + '%'; }));
   }
 
-  const BOARDS = [['all', 'Overall'], ['month', 'Monthly'], ['streak', 'Streaks']];
-  let board = 'all', boardAll = false;
-  BOARDS.forEach(([k, l]) => { const b = el('button', null, l); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'tab');
-    b.addEventListener('click', () => { board = k; boardAll = false; renderBoard(); }); $('seg').appendChild(b); });
-  $('board-more').addEventListener('click', () => { boardAll = !boardAll; renderBoard(); });
+  // ---------------------------------------------------------------- since your last visit (remembered only in this browser)
+  const SEEN = 'hub-seen'; let base = null, shownRank = 0;
+  const levelOf = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+  const snap = (p) => ({ xp: +p.total_xp, lv: +p.level, pl: D.profiles.indexOf(p) + 1, st: +p.streams_attended, b: BADGES.filter((b) => has(b, p)).map((b) => b.n).concat(secretsOf(p.twitch_id).map((b) => b.name)) });
+  function visit() {
+    const p = me && byId(me.id); if (!p) return; const now = snap(p);
+    if (!base || base.id !== me.id) {
+      let old = null; try { old = JSON.parse(localStorage.getItem(SEEN)); } catch (e) {} if (!old || old.id !== me.id || !old.last || !old.base) old = null;
+      if (PREVIEW) { const xs = D.sessions.map((s) => (D.att[s.seq] || []).find((x) => x.twitch_id === me.id)).filter(Boolean).slice(0, 2), xp = now.xp - xs.reduce((t, x) => t + x.xp, 0); old = { at: 0, rk: rankOf(now.lv), last: Object.assign({}, now, { xp, lv: levelOf(xp), pl: D.profiles.filter((q) => +q.total_xp > xp && q !== p).length + 1 }) }; }
+      base = Object.assign({ id: me.id }, !old ? now : Date.now() - old.at < 18e5 ? old.base : old.last); shownRank = old ? old.rk : rankOf(now.lv);   // within half an hour = still the same visit
+    }
+    const rk = rankOf(now.lv), from = shownRank; shownRank = Math.max(shownRank, rk);
+    if (!PREVIEW) try { localStorage.setItem(SEEN, JSON.stringify({ id: me.id, at: Date.now(), base, last: now, rk: shownRank })); } catch (e) {}
+    if (rk > from) { const go = () => moment(from, rk, Math.max(RANKS[from].lv, Math.min(base.lv, RANKS[from + 1].lv - 1)), now.lv); if (document.hidden) document.addEventListener('visibilitychange', () => setTimeout(go, 500), { once: true }); else setTimeout(go, 700); }
+  }
+  function since() {
+    const p = me && byId(me.id); if (!p || !base || base.id !== me.id) return null; const now = snap(p), it = []; if (now.xp <= base.xp) return null;
+    it.push('+' + nf.format(now.xp - base.xp) + ' XP'); if (now.lv > base.lv) it.push('Level ' + now.lv); if (now.pl < base.pl) it.push('Up ' + n1(base.pl - now.pl, 'place')); const nb = now.b.filter((b) => !base.b.includes(b)); if (nb.length) it.push(nb.length === 1 ? 'New badge: ' + nb[0] : nb.length + ' new badges');
+    const c = el('div', 'gain'); c.append(el('span', null, 'Since your last visit'), ...it.map((x) => el('b', 'num', x))); return c;
+  }
+
+  // ---------------------------------------------------------------- the rank-up: the old gem breaks and becomes the new one
+  let momentRun = 0;
+  function moment(from, to, was, now) {
+    const d = $('moment'), cv = $('mo-gem'), g = cv.getContext('2d'), run = ++momentRun, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, first = D.firsts[RANKS[to].lv], W = 900, dpr = Math.min(2, devicePixelRatio || 1), S = innerWidth < 760 ? 170 : Math.round(Math.max(200, Math.min(290, innerHeight * .27))); cv.parentNode.style.height = S + 50 + 'px';
+    cv.width = cv.height = W * dpr; $('mo-name').textContent = RANKS[to].n; $('mo-sub').textContent = 'You reached level ' + now + (me && first && first.twitch_id === me.id ? ' as the very first one' : ''); d.style.setProperty('--c1', RANKS[to].c[0]); d.classList.remove('done');
+    ['card', 'profile'].forEach((x) => { if ($(x).open) $(x).close(); }); if (!d.open) d.showModal(); d.focus();
+    const frame = (t) => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W); forge(g, from, to, t, W / 2, W / 2, S, was, now, 1.5); };
+    let t0 = 0; const tick = (ts) => { if (run !== momentRun || !d.open) return; t0 = t0 || ts; const t = calm ? DONE : (ts - t0) / 1000 - .35; frame(Math.max(0, t)); if (t >= WHOLE - .25) d.classList.add('done'); if (t < DONE) requestAnimationFrame(tick); };
+    (document.fonts ? document.fonts.load('800 20px Inter') : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(tick)); d.frame = frame;
+  }
+  $('mo-close').onclick = () => $('moment').close(); $('mo-share').onclick = () => { $('moment').close(); shareCard(); }; $('moment').addEventListener('click', (e) => { if (e.target === $('moment') && $('moment').classList.contains('done')) $('moment').close(); });
+
+  // ---------------------------------------------------------------- the player card: a picture made in the browser, nothing is uploaded
+  const HUB_URL = 'andtho24.github.io/hub', CHANNEL = 'twitch.tv/andtho_';
+  const picture = (url) => new Promise((ok) => { if (!url || !/^https:\/\/static-cdn\.jtvnw\.net\//.test(url)) return ok(null); const load = (u, again) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.referrerPolicy = 'no-referrer'; m.onload = () => ok(m); m.onerror = () => again ? load(u + (u.includes('?') ? '&' : '?') + 'card=1', false) : ok(null); m.src = u; }; load(url, true); setTimeout(() => ok(null), 6000); });
+  async function drawCard(p) {
+    const W = 1200, H = 675, Z = 1.6, cv = document.createElement('canvas'), g = cv.getContext('2d'), rk = rankOf(+p.level), R = RANKS[rk], F = (w, s) => w + ' ' + s + 'px Inter, "Segoe UI", system-ui, sans-serif'; cv.width = W * Z; cv.height = H * Z; g.scale(Z, Z);
+    const [img] = await Promise.all([picture(p.avatar || (me && me.id === p.twitch_id ? me.img : '')), ...(document.fonts ? ['500', '600', '700', '800'].map((w) => document.fonts.load(w + ' 20px Inter').catch(() => {})) : [])]);
+    const text = (s, x, y, font, col, al) => { g.font = font; g.fillStyle = col; g.textAlign = al || 'left'; g.fillText(s, x, y); return g.measureText(s).width; }, box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    const line = (name, x, y, s, col, fill) => { g.save(); g.translate(x, y); g.scale(s / 24, s / 24); g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = col; (ICONS[name].match(/ d="[^"]+"/g) || []).forEach((m) => { const q = new Path2D(m.slice(4, -1)); if (fill) g.fill(q); else g.stroke(q); }); g.restore(); };
+    backdrop(g, cardStyle(p), rk);
+    // left: who
+    const X = 64; let q = g.createLinearGradient(X, 48, X + 40, 88); q.addColorStop(0, '#B9A3FF'); q.addColorStop(1, '#8B5CF6'); g.fillStyle = q; box(X, 48, 40, 40, 12); g.fill(); g.save(); g.translate(X + 8, 56); g.strokeStyle = '#0B0B0F'; g.lineWidth = 2.9; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D('M7 5v14M17 5v14M7 14l5-5 5 5')); g.restore(); if ('letterSpacing' in g) g.letterSpacing = '3.4px'; text('HUB', X + 56, 76, F(800, 21), '#F4F4F6'); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    const A = 116, Y = 128; q = g.createLinearGradient(X, Y, X + A, Y + A); q.addColorStop(0, R.c[0]); q.addColorStop(1, R.c[1]); g.fillStyle = q; box(X, Y, A, A, 34); g.fill(); g.fillStyle = '#0C0B11'; box(X + 4, Y + 4, A - 8, A - 8, 30); g.fill(); g.save(); box(X + 7, Y + 7, A - 14, A - 14, 27); g.clip(); if (img) g.drawImage(img, X + 7, Y + 7, A - 14, A - 14); else { g.fillStyle = '#1B1B21'; g.fillRect(X, Y, A, A); text(initial(p.display_name), X + A / 2, Y + A / 2 + 17, F(700, 46), '#F4F4F6', 'center'); } g.restore();
+    let size = 62; if ('letterSpacing' in g) g.letterSpacing = '-1.8px'; do { g.font = F(750, size); } while (g.measureText(p.display_name).width > 590 && --size > 26); text(p.display_name, X - 2, 314, F(750, size), '#FFFFFF'); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    text('#' + (D.profiles.indexOf(p) + 1) + ' of ' + nf.format(D.profiles.length) + ' in the community', X, 350, F(500, 21), '#A2A2AE');
+    let sx = X; [[nf.format(+p.total_xp), 'XP'], [nf.format(+p.streams_attended), +p.streams_attended === 1 ? 'stream' : 'streams'], [nf.format(+p.best_streak), 'best streak'], [nf.format(+p.replies), +p.replies === 1 ? 'reply' : 'replies']].forEach(([v, l], i) => { if (i) { g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(sx, 392, 1, 56); sx += 26; } const w = Math.max(text(v, sx, 420, F(700, 34), '#F4F4F6'), text(l, sx, 447, F(500, 17), '#A2A2AE')); sx += w + 26; });
+    // the rarest badges first
+    const own = (b) => D.profiles.filter((o) => has(b, o)).length, got = BADGES.filter((b) => has(b, p)).sort((a, b) => own(a) - own(b)); let bx = X, n = 0; g.font = F(600, 17);
+    for (const b of got) { g.font = F(600, 17); const w = 40 + 12 + g.measureText(b.n).width + 16; if (bx + w > 640 - (got.length - n > 1 ? 58 : 0)) break; g.fillStyle = 'rgba(255,255,255,.045)'; box(bx, 486, w, 46, 14); g.fill(); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1; g.stroke(); g.fillStyle = 'rgba(167,139,250,.16)'; box(bx + 6, 492, 34, 34, 10); g.fill(); g.strokeStyle = 'rgba(167,139,250,.4)'; g.stroke(); line(b.ic, bx + 14, 500, 18, '#C4B5FD'); text(b.n, bx + 52, 515, F(600, 17), '#F4F4F6'); bx += w + 10; n++; }
+    if (got.length > n) text('+' + (got.length - n), bx + 4, 515, F(600, 18), '#A2A2AE');
+    // right: the gem and the rank
+    paint(g, rk, 930, 262, 330, p.level); if ('letterSpacing' in g) g.letterSpacing = '-.8px'; text(R.n, 930, 486, F(750, 40), R.c[0], 'center'); if ('letterSpacing' in g) g.letterSpacing = '0px'; text('Level ' + p.level, 930, 520, F(500, 21), '#A2A2AE', 'center');
+    g.fillStyle = 'rgba(255,255,255,.09)'; g.fillRect(X, 580, W - 2 * X, 1); text(HUB_URL, X, 630, F(600, 20), '#C4B5FD'); const cw = text(CHANNEL, W - X, 630, F(600, 20), '#F4F4F6', 'right'); line('twitch', W - X - cw - 32, 613, 21, '#A78BFA', true); return cv;
+  }
+  /* Which background: the newest one you have unlocked, or the one you picked (remembered in this browser). */
+  let picked = null; try { const v = localStorage.getItem('hub-card'); picked = v === null ? null : +v; } catch (e) {}
+  const unlocked = (p) => PREVIEW ? 9 : rankOf(+p.level);                  // the preview file shows them all
+  const cardStyle = (p) => picked != null && picked >= 0 && picked <= unlocked(p) ? picked : rankOf(+p.level);
+  const thumbs = []; function styleRow(p) {
+    const row = $('card-styles'), top = unlocked(p), now = cardStyle(p); row.replaceChildren(...STYLES.map((n, k) => { const b = el('button', 'sty' + (k === now ? ' on' : '')), ok = k <= top, c = thumbs[k] || (thumbs[k] = document.createElement('canvas')); b.type = 'button'; b.disabled = !ok; b.setAttribute('aria-pressed', k === now); b.setAttribute('aria-label', n + (ok ? '' : ', unlocks at level ' + RANKS[k].lv)); if (!c.width || !c.done) { c.width = 240; c.height = 135; const g = c.getContext('2d'); g.scale(1 / 3, 1 / 3); g.translate(-480, -60); backdrop(g, k, k); paint(g, k, 930, 262, 210, null); c.done = true; } b.append(c, el('span', null, ok ? n : 'Level ' + RANKS[k].lv)); if (!ok) { const l = el('i'); l.appendChild(icon('lock')); b.appendChild(l); } b.onclick = () => { picked = k; try { localStorage.setItem('hub-card', k); } catch (e) {} shareCard(); }; return b; }));
+    const on = row.querySelector('.on'); if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
+  }
+  let cardBlob = null, cardUrl = '';
+  async function shareCard() {
+    const p = me && byId(me.id); if (!p) return; const d = $('card'), pic = $('card-pic'); if (!d.open) { pic.removeAttribute('src'); d.showModal(); } [...d.querySelectorAll('.cta button')].forEach((b) => { b.disabled = true; });
+    styleRow(p); const cv = await drawCard(p); cardBlob = await new Promise((ok) => cv.toBlob(ok, 'image/png')); if (cardUrl) URL.revokeObjectURL(cardUrl); cardUrl = URL.createObjectURL(cardBlob); pic.src = cardUrl; pic.alt = 'Player card for ' + p.display_name; [...d.querySelectorAll('.cta button')].forEach((b) => { b.disabled = false; });
+    const file = new File([cardBlob], 'card.png', { type: 'image/png' }), can = !!(navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches); $('card-send').hidden = !can; $('card-copy').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  }
+  const cardFile = () => (me ? me.name : 'player').replace(/[^\w-]+/g, '') + '-level-' + ((byId(me.id) || {}).level || 1) + '.png', said = (b, t) => { const s = b.querySelector('span'), o = b.dataset.t || (b.dataset.t = s.textContent); s.textContent = t; clearTimeout(b.tm); b.tm = setTimeout(() => { s.textContent = o; }, 2200); };
+  $('card-save').onclick = () => { if (!cardBlob) return; const a = el('a'); a.href = cardUrl; a.download = cardFile(); document.body.appendChild(a); a.click(); a.remove(); said($('card-save'), 'Saved'); };
+  $('card-copy').onclick = () => { if (cardBlob) navigator.clipboard.write([new ClipboardItem({ 'image/png': cardBlob })]).then(() => said($('card-copy'), 'Copied'), () => said($('card-copy'), 'Use Save instead')); };
+  $('card-send').onclick = () => { if (cardBlob) navigator.share({ files: [new File([cardBlob], cardFile(), { type: 'image/png' })], text: 'My rank in the andtho_ community: https://' + HUB_URL + '/' }).catch(() => {}); };
+  $('card-close').appendChild(icon('x')); $('card-close').onclick = () => $('card').close(); $('card').addEventListener('click', (e) => { if (e.target === $('card')) $('card').close(); });
+
+  // ---------------------------------------------------------------- one stream at a time
+  let pick = null;                                                        // the stream shown (seq), null = the newest
+  const total = (s) => (D.att[s.seq] || []).reduce((t, r) => t + r.xp, 0);
+  const inside = (iso, s, i) => { const t = Date.parse(iso), later = D.sessions[i - 1]; return t >= Date.parse(s.started_at) - 6e4 && t < (later ? Date.parse(later.started_at) - 6e4 : Infinity); };
+  function renderStream() {
+    const box = $('st'), S = D.sessions; $('st-prev').replaceChildren(svg(LEFT)); $('st-next').replaceChildren(svg(RIGHT));
+    let i = pick == null ? 0 : S.findIndex((s) => s.seq === pick); if (i < 0) i = 0;
+    $('st-prev').disabled = i >= S.length - 1; $('st-next').disabled = i <= 0; $('st-prev').onclick = () => { pick = S[i + 1].seq; renderStream(); }; $('st-next').onclick = () => { pick = S[i - 1].seq; renderStream(); };
+    if (D.error || !S.length) { $('st-title').textContent = 'Last Stream'; $('st-sub').textContent = ''; box.classList.add('none'); box.replaceChildren(el('div', null)); box.firstChild.appendChild(el('div', 'empty', D.error ? 'Couldn’t load the streams right now.' : 'The first stream shows up here.')); return; }
+    box.classList.remove('none'); const s = S[i], live = i === 0 && liveNow(), rows = D.att[s.seq] || [], at = new Date(s.started_at), dur = s.ended_at ? (Date.parse(s.ended_at) - at) / 36e5 : live ? (Date.now() - at) / 36e5 : 0;
+    $('st-title').textContent = live ? 'Live Now' : i === 0 ? 'Last Stream' : 'Stream ' + s.seq; $('st-sub').textContent = dayShort.format(at) + ' at ' + timeFmt.format(at) + (dur ? (live ? ', live for ' : ', ') + (dur >= 1 ? Math.floor(dur) + ' h ' : '') + Math.round(dur % 1 * 60) + ' min' : '');
+    const ups = D.ups.filter((u) => inside(u.reached_at, s, i)), fresh = D.profiles.filter((p) => p.first_seen && inside(p.first_seen, s, i) && rows.some((r) => r.twitch_id === p.twitch_id));
+    const L = el('div'), F = el('div', 'facts'); [[nf.format(total(s)), 'XP earned'], [nf.format(rows.length), rows.length === 1 ? 'person in chat' : 'people in chat'], [nf.format(ups.length), ups.length === 1 ? 'level-up' : 'level-ups'], [nf.format(fresh.length), 'new on the hub']].forEach(([v, l]) => { const d = el('div'); d.append(el('b', 'num', v), el('span', null, l)); F.appendChild(d); });
+    const max = Math.max(...S.map(total), 1), cols = el('div', 'cols'); S.slice().reverse().forEach((x) => { const b = el('button', x === s ? 'on' : ''); b.type = 'button'; const y = el('i'); y.style.height = (total(x) / max * 100) + '%'; b.appendChild(y); b.setAttribute('aria-label', dayFmt.format(new Date(x.started_at)) + ', ' + nf.format(total(x)) + ' XP'); hint(b, dayFmt.format(new Date(x.started_at)) + ': ' + nf.format(total(x)) + ' XP, ' + n1((D.att[x.seq] || []).length, 'person', 'people')); b.onclick = () => { pick = x.seq; renderStream(); }; cols.appendChild(b); });
+    for (let k = S.length; k < Math.max(10, S.length); k++) cols.appendChild(el('span'));
+    const cap = el('div', 'cap'); cap.append(el('span', null, 'XP per stream. Click one to open it'), el('span')); L.append(F, cols, cap);
+    const R = el('div'); if (!rows.length) R.appendChild(el('div', 'empty', live ? 'No one has chatted yet. Be the first!' : 'No one earned XP in this stream.'));
+    else {
+      const pod = el('div', 'podium'); rows.slice(0, 3).forEach((r, k) => { const p = who(r.twitch_id), c = el('button', 'pod' + (k ? '' : ' mvp')); c.type = 'button'; c.append(el('div', 't', k ? ['', 'Second', 'Third'][k] : live ? 'Leading' : 'MVP'), ava(p, 's56'), el('div', 'n', p.display_name), el('div', 'x num', nf.format(r.xp) + ' XP')); pod.appendChild(open(c, r.twitch_id)); }); R.appendChild(pod);
+      if (rows.length > 3) { const fs = el('div', 'faces'); rows.slice(3, 15).forEach((r) => fs.appendChild(face(r.twitch_id, who(r.twitch_id).display_name, nf.format(r.xp)))); if (rows.length > 15) fs.appendChild(el('span', 'pill', 'and ' + (rows.length - 15) + ' more')); R.appendChild(fs); }
+      const hap = el('ul', 'hap'), li = (ic, parts) => { const x = el('li'); x.append(icon(ic), rich('span', null, parts)); hap.appendChild(x); }, names = (a, more) => [...a.flatMap((n, k) => [k ? (k === a.length - 1 && !(more > 0) ? ' and ' : ', ') : '', [n]]), ...(more > 0 ? [' and ' + more + ' more'] : [])];
+      const top = {}; ups.forEach((u) => { top[u.display_name] = Math.max(top[u.display_name] || 0, +u.level); }); const un = Object.entries(top).sort((a, b) => b[1] - a[1]);
+      if (un.length) li('zap', [...names(un.slice(0, 4).map(([n, l]) => n + ' (' + l + ')'), un.length - 4), ' leveled up']);
+      if (fresh.length) li('chat', ['New on the hub: ', ...names(fresh.slice(0, 5).map((p) => p.display_name), fresh.length - 5)]); if (hap.children.length) R.appendChild(hap);
+    }
+    box.replaceChildren(L, R);
+  }
+
+  // ---------------------------------------------------------------- race, leaderboard, news
+  function personRow(it, i, cls, move) {
+    const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '') + (cls || '')); r.tabIndex = 0; r.setAttribute('role', 'button');
+    const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, it.unit || 'XP')); const nm = el('div', 'nm', it.name), chip = moveChip(move); if (chip) nm.appendChild(chip);
+    r.append(el('div', 'rk num', String(i + 1)), ava(who(it.id, it.name)), nm, v, el('div', 'tag' + (it.vip ? ' vip' : ''), it.tag || '')); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); }); return open(r, it.id);
+  }
+  const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthOnly = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }), asMonth = (m) => new Date(m + '-15T12:00:00Z');
+  const daysLeft = () => { const g = osloParts(new Date()); return new Date(Date.UTC(+g('year'), +g('month'), 0)).getUTCDate() - +g('day'); };
+  function renderRace() {
+    const left = daysLeft(), rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows'), M = D.monthly;
+    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = '';
+    if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(el('div', 'empty', 'Couldn’t load this right now.')); return; }
+    if (!M.length) { rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.')); champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+    const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth()), out = [];
+    M.slice(0, 8).forEach((m, i) => { if (i === 5) out.push(el('div', 'cut num', nf.format(+M[4].xp - +m.xp + 1) + ' XP away from VIP')); out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '', vip: true }, i, i >= 5 ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out);
+    if (me) { const at = M.findIndex((m) => m.twitch_id === me.id); if (at >= 5) mine.append('You are ', el('b', null, '#' + (at + 1)), '. ' + nf.format(+M[4].xp - +M[at].xp + 1) + ' XP more and you’re in the top 5.'); else if (at >= 0) mine.append('You are ', el('b', null, '#' + (at + 1)), '. Keep it up to stay in the top 5!'); else mine.textContent = 'Chat during a stream to join the race.'; }
+    const C = M.filter((m) => +m.chat_xp > 0).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 8); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+    const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', nf.format(+C[0].chat_xp) + ' XP, ' + (C[1] ? nf.format(+C[0].chat_xp - +C[1].chat_xp) + ' ahead' : 'leading'))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown'));
+    const rest = el('div', 'rows'); rest.append(...C.slice(1).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.chat_xp }, i + 1))); champ.replaceChildren(open(c, C[0].twitch_id), rest);
+  }
+  const BOARDS = [['all', 'Overall'], ['month', 'Monthly'], ['streak', 'Streaks']]; let board = 'all', boardAll = false;
+  BOARDS.forEach(([k, l]) => { const b = el('button', null, l); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { board = k; boardAll = false; renderBoard(); }); $('seg').appendChild(b); });
+  $('board-more').addEventListener('click', () => { boardAll = !boardAll; renderBoard(); }); $('find').addEventListener('input', (e) => { const b = $('board'); b.style.minHeight = e.target.value.trim() ? (b.style.minHeight || b.offsetHeight + 'px') : ''; renderBoard(); });
   function renderBoard() {
     $('seg').querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.k === board); b.setAttribute('aria-selected', b.dataset.k === board); });
-    const box = $('board'), more = $('board-more'), sub = $('board-sub');
-    if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the leaderboard right now.')); more.hidden = true; return; }
-    let items;
-    if (board === 'month') {
-      sub.textContent = 'XP in ' + monthName.format(new Date()) + ', starts over every month';
-      items = D.monthly.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, unit: 'XP', tag: byId(m.twitch_id) ? 'Lv ' + byId(m.twitch_id).level : '' }));
-    } else if (board === 'streak') {
-      sub.textContent = 'Streams in a row right now';
-      items = D.profiles.filter((p) => +p.streak > 0).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak)
-        .map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.streak, unit: 'in a row', tag: 'best ' + p.best_streak }));
-    } else {
-      sub.textContent = 'Everyone by total XP. Arrows show the change since the last stream.';
-      items = D.profiles.map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.total_xp, unit: 'XP', tag: 'Lv ' + p.level }));
-    }
-    if (!items.length) {
-      box.replaceChildren(el('div', 'empty', board === 'streak' ? 'No streaks yet. Show up in two streams in a row to start one.' : 'No XP yet. It is counted while the stream is live.'));
-      more.hidden = true; return;
-    }
-    const lim = boardAll ? 100 : 10;
-    const mv = board === 'streak' ? {} : moves(items, board === 'all' || (D.last && D.last.month === osloMonth()));
-    box.replaceChildren(...items.slice(0, lim).map((it, i) => {
-      const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '')); r.tabIndex = 0; r.setAttribute('role', 'button');
-      const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, it.unit));
-      const nm = el('div', 'nm', it.name); const chip = moveChip(mv[it.id]); if (chip) nm.appendChild(chip);
-      r.append(el('div', 'rk num', String(i + 1)), ava(it.name), nm, v, el('div', 'tag', it.tag || ''));
-      r.addEventListener('click', () => openProfile(it.id));
-      r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); });
-      return r;
-    }));
-    more.hidden = items.length <= 10;
-    more.textContent = boardAll ? 'Show less' : 'Show all ' + Math.min(100, items.length);
+    const box = $('board'), more = $('board-more'), sub = $('board-sub'), q = $('find').value.trim().toLowerCase(); let items; if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the leaderboard right now.')); more.hidden = true; return; }
+    if (board === 'month') { sub.textContent = 'XP in ' + monthOnly.format(asMonth(osloMonth())) + '. Starts over every month.'; items = D.monthly.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: byId(m.twitch_id) ? 'Lv ' + byId(m.twitch_id).level : '' })); }
+    else if (board === 'streak') { sub.textContent = 'Streams in a row right now.'; items = D.profiles.filter((p) => +p.streak > 0).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak || b.total_xp - a.total_xp).map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.streak, unit: 'in a row', tag: 'best ' + p.best_streak })); }
+    else { sub.textContent = 'Everyone by total XP. The arrows show the change since the last stream.'; items = D.profiles.map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.total_xp, tag: 'Lv ' + p.level })); }
+    const mv = board === 'streak' ? {} : moves(items, board === 'all' || (D.last && D.last.month === osloMonth())); let list = items.map((it, i) => [it, i]); if (q) list = list.filter(([it]) => it.name.toLowerCase().includes(q));
+    if (!list.length) { box.replaceChildren(el('div', 'empty', q ? 'No one here with that name.' : board === 'streak' ? 'No streaks yet. Show up in two streams in a row to start one.' : 'No XP yet. It is counted while the stream is live.')); more.hidden = true; return; }
+    box.replaceChildren(...list.slice(0, boardAll || q ? 200 : 10).map(([it, i]) => personRow(it, i, '', mv[it.id]))); more.hidden = !!q || list.length <= 10; more.textContent = boardAll ? 'Show less' : 'Show all ' + Math.min(200, list.length); fitFeed();
   }
-  function rel(iso) {
-    const s = (Date.now() - Date.parse(iso)) / 1000;
-    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
-    if (s < 86400) return Math.round(s / 3600) + ' h ago';
-    const d = Math.round(s / 86400); return d === 1 ? 'Yesterday' : d < 30 ? d + ' days ago' : dayFmt.format(new Date(iso));
+  function renderFeed() {
+    const ev = [], S = D.sessions, box = $('feed'); if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the news right now.')); return; }
+    D.ups.forEach((u) => { const r = RANKS.findIndex((x) => x.lv === +u.level), first = r > 0 && D.firsts[u.level] && D.firsts[u.level].twitch_id === u.twitch_id; ev.push({ t: u.reached_at, id: u.twitch_id, w: 1, parts: r > 0 ? [[u.display_name], first ? ' was the first to reach ' : ' ranked up to ', [RANKS[r].n]] : [[u.display_name], ' reached level ' + u.level] }); });
+    S.forEach((s, i) => { if (total(s) && !(i === 0 && liveNow())) { const m = who(D.att[s.seq][0].twitch_id); ev.push({ t: s.ended_at || new Date(Date.parse(s.started_at) + 6e4).toISOString(), ic: 'radio', seq: s.seq, parts: [[nf.format(total(s)) + ' XP'], ' in stream ' + s.seq + ', most by ', [m.display_name]] }); } });
+    (D.secrets || []).forEach((b) => { if (b.name && b.first && byId(b.first.id)) ev.push({ t: b.first.at, id: b.first.id, parts: [[b.first.name], ' found a secret badge: ', [b.name]] }); });
+    D.goals.filter((g) => g.status === 'done').forEach((g) => ev.push({ t: g.finished_at, ic: 'trophy', parts: ['Community goal unlocked: ', [g.title]] }));
+    D.fame.filter((f) => f.award === 'champion').forEach((f) => ev.push({ t: new Date(Date.UTC(+f.month.slice(0, 4), +f.month.slice(5, 7), 1)).toISOString(), id: f.twitch_id, parts: [[f.display_name], ' is the Chatter of ' + monthOnly.format(asMonth(f.month))] }));
+    ev.sort((a, b) => String(new Date(b.t).toISOString()).localeCompare(new Date(a.t).toISOString())); if (!ev.length) { box.replaceChildren(el('div', 'empty', 'Nothing yet. The first level-up shows up here.')); return; }
+    box.replaceChildren(...ev.slice(0, 40).map((e) => { const r = el('button', 'ev'); r.type = 'button'; if (e.id && byId(e.id)) { r.appendChild(ava(byId(e.id))); open(r, e.id); } else { const i = el('span', 'ic'); i.appendChild(icon(e.ic || 'zap')); r.appendChild(i); if (e.seq) r.addEventListener('click', () => { pick = e.seq; renderStream(); $('streams').scrollIntoView(); }); } const d = el('div'), tm = el('time', null, rel(e.t)); tm.dateTime = e.t; d.append(rich('p', null, e.parts), tm); r.appendChild(d); return r; })); fitFeed();
   }
-  function renderUps() {
-    const box = $('ups');
-    if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load right now.')); return; }
-    if (!D.ups.length) { box.replaceChildren(el('div', 'empty', 'No level-ups yet. Level 2 is at 100 XP.')); return; }
-    box.replaceChildren(...D.ups.map((u) => {
-      const r = el('div', 'up'); r.tabIndex = 0; r.setAttribute('role', 'button');
-      const t = el('div'); t.append(el('b', null, u.display_name), el('small', null, 'Reached level ' + u.level));
-      const tm = el('time', null, rel(u.reached_at)); tm.dateTime = u.reached_at;
-      r.append(el('span', 'lv-sq num', String(u.level)), t, tm);
-      r.addEventListener('click', () => openProfile(u.twitch_id));
-      r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(u.twitch_id); });
-      return r;
+  /* What's New is always exactly as tall as the leaderboard next to it: it shows as many as there is room for. */
+  function fitFeed() {
+    const box = $('feed'), all = [...box.querySelectorAll('.ev')]; if (!all.length) return; all.forEach((e) => { e.hidden = false; e.classList.remove('last'); });
+    let n = innerWidth < 760 ? 5 : 8; if (wide()) { box.classList.add('fit'); const top = box.getBoundingClientRect().top, room = box.clientHeight; n = Math.max(1, all.filter((e) => e.getBoundingClientRect().bottom - top <= room + 1).length); box.classList.remove('fit'); }
+    all.forEach((e, i) => { e.hidden = i >= n; }); if (all[n - 1]) all[n - 1].classList.add('last');
+  }
+
+  // ---------------------------------------------------------------- ranks, badges, fame
+  function renderRanks() {
+    const mine = me && byId(me.id) ? rankOf(+byId(me.id).level) : -1;
+    $('rank-grid').replaceChildren(...RANKS.map((r, i) => {
+      const n = D.profiles.filter((p) => rankOf(+p.level) >= i).length, f = i ? D.firsts[r.lv] : null, c = el('div', 'rank' + (n ? '' : ' locked') + (mine === i ? ' mine' : '')); c.style.setProperty('--c1', r.c[0]);
+      c.append(liveGem(i), el('h3', null, r.n), el('div', 'lv num', 'Level ' + r.lv + (i ? ', ' + nf.format(xpFor(r.lv)) + ' XP' : ''))); if (mine === i) { const y = el('span', 'pill ok you', 'You'); c.appendChild(y); }
+      const s = el('div', 'st1'); if (f) { const t = el('span'); const o = el('span', 'opt', 'First, '), w = el('time', null, dayFmt.format(new Date(f.reached_at))); t.append(el('b', null, f.display_name), o, w); s.append(ava(who(f.twitch_id, f.display_name)), t); s.style.cursor = 'pointer'; open(s, f.twitch_id); } else if (!D.ok) s.textContent = ''; else if (i) { const t = el('span', null, 'No one yet'); t.appendChild(el('span', 'opt', '. It could be you.')); s.appendChild(t); } else s.textContent = n1(n, 'person', 'people') + ' started here'; c.appendChild(s); return c;
     }));
   }
+  let badgeAll = false; $('badge-more').onclick = () => { badgeAll = !badgeAll; renderBadges(); };
   function renderBadges() {
-    const p = me ? byId(me.id) : null;
-    $('badge-grid').replaceChildren(...BADGES.map((b) => {
-      const n = D.profiles.filter((q) => has(b, q)).length, mine = p && has(b, p);
-      const c = el('div', 'badge' + (mine ? ' got' : ''));
-      const bi = el('span', 'bi'); bi.appendChild(icon(b.ic));
-      c.append(bi, el('b', null, b.n), el('span', null, b.d),
-        el('em', null, mine ? 'You have it' : D.ok ? (n ? nf.format(n) + (n === 1 ? ' person has it' : ' people have it') : 'No one yet') : ''));
-      return c;
-    }));
+    const p = me ? byId(me.id) : null, N = D.profiles.length, own = (b) => D.profiles.filter((q) => has(b, q)).length, list = BADGES.slice();
+    if (p) list.sort((a, b) => has(b, p) - has(a, p) || over(a) - over(b) || Math.min(1, b.v(p) / b.goal) - Math.min(1, a.v(p) / a.goal));
+    const k = $('badge-n'); k.hidden = !p; if (p) k.textContent = count(p) + ' earned';
+    $('badge-grid').replaceChildren(...(badgeAll ? list : list.slice(0, innerWidth < 760 ? 8 : 12)).map((b) => {
+      const n = own(b), mine = p && has(b, p), gone = over(b) && !mine, c = el('div', 'badge' + (mine ? ' got' : '')), o = el('div', 'own'); c.append(bIcon(b), el('b', null, b.n), el('span', null, b.d)); if (p && !mine && !gone) c.appendChild(bar(b.v(p) / b.goal * 100));
+      o.append(mine ? el('strong', null, 'You have it') : gone ? el('span', null, 'Not available anymore') : p ? el('span', 'num', nf.format(Math.min(b.v(p), b.goal)) + ' of ' + nf.format(b.goal)) : el('span', null, n ? n1(n, 'person has', 'people have') + ' it' : 'No one yet')); if (p || gone) o.appendChild(el('span', 'num', n ? Math.max(1, Math.round(n / N * 100)) + '% have it' : 'No one yet')); c.appendChild(o); return c;
+    })); $('badge-more').textContent = badgeAll ? 'Show fewer' : 'Show all ' + BADGES.length + ' badges';
   }
-  const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const monthOnly = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
-  const asMonth = (m) => new Date(m + '-15T12:00:00Z');
-  function daysLeft() {
-    const now = new Date(), parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
-    const y = +parts.find((x) => x.type === 'year').value, m = +parts.find((x) => x.type === 'month').value, d = +parts.find((x) => x.type === 'day').value;
-    return new Date(Date.UTC(y, m, 0)).getUTCDate() - d;
-  }
-  function personRow(it, i, extra, move) {
-    const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '') + (extra || '')); r.tabIndex = 0; r.setAttribute('role', 'button');
-    const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, 'XP'));
-    const nm = el('div', 'nm', it.name); const chip = moveChip(move); if (chip) nm.appendChild(chip);
-    r.append(el('div', 'rk num', String(i + 1)), ava(it.name), nm, v, el('div', 'tag', it.tag || ''));
-    r.addEventListener('click', () => openProfile(it.id));
-    r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); });
-    return r;
-  }
-  function renderRace() {
-    const left = daysLeft();
-    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race';
-    $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day';
-    const rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows');
-    if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(); mine.textContent = ''; return; }
-    if (!D.monthly.length) {
-      rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.'));
-      champ.replaceChildren(el('div', 'empty', 'No one yet.')); mine.textContent = ''; return;
-    }
-    const list = D.monthly.slice(0, 8);
-    const mv = moves(D.monthly.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth());
-    rows.replaceChildren(...list.map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '' }, i, (i === 4 ? ' cut' : '') + (i >= 5 ? ' out' : ''), mv[m.twitch_id])));
-    mine.textContent = '';
-    if (me) {
-      const at = D.monthly.findIndex((m) => m.twitch_id === me.id);
-      if (at >= 5) { const gap = +D.monthly[4].xp - +D.monthly[at].xp + 1; mine.append('You are ', el('b', null, '#' + (at + 1)), '. ' + nf.format(gap) + ' XP more and you’re in the top 5.'); }
-      else if (at >= 0) mine.append('You are ', el('b', null, '#' + (at + 1)), '. Keep it up to stay in the top 5!');
-      else mine.textContent = 'Chat during a stream to join the race.';
-    }
-    const byChat = D.monthly.filter((m) => +m.chat_xp > 0).slice().sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 5);
-    if (!byChat.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
-    const top = byChat[0];
-    const c = el('div', 'crown-row'); c.tabIndex = 0; c.setAttribute('role', 'button');
-    const t = el('div'); t.append(el('b', null, top.display_name), el('small', 'num', nf.format(+top.chat_xp) + ' XP from chatting, leading'));
-    c.append(ava(top.display_name), t, icon('crown')); c.addEventListener('click', () => openProfile(top.twitch_id));
-    const rest = el('div', 'rows');
-    rest.append(...byChat.slice(1).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.chat_xp }, i + 1)));
-    champ.replaceChildren(c, rest);
+  /* Secret badges: the page only knows the hints. A name, a picture and how to get it arrive in secrets.json once someone has found
+     one (the rules are on the streamer's PC, so there is nothing to look up here). */
+  const mystery = (paths) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); (Array.isArray(paths) ? paths : ['M7.5 8.2A4.6 4.6 0 0 1 16.4 9.700c0 3.100-4.600 4.500-4.600 4.500', 'M11.900 19.200h.01']).slice(0, 12).forEach((d) => { if (!/^[MmLlHhVvCcSsQqTtAaZz0-9 .,\-]+$/.test(d)) return; const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); s.appendChild(e); }); return s; };
+  const loadSecrets = () => (PREVIEW ? Promise.resolve(window.SECRETS_DEMO) : fetch('secrets.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { D.secrets = d && Array.isArray(d.secrets) ? d.secrets.filter((b) => b && b.hint) : []; }).catch(() => { D.secrets = D.secrets || []; });
+  const secretsOf = (id) => (D.secrets || []).filter((b) => b.name && (b.who || []).includes(id));
+  const told = (b) => { try { return new TextDecoder().decode(Uint8Array.from(atob([...b.how].reverse().join('')), (c) => c.charCodeAt(0))); } catch (e) { return ''; } };
+  function renderSecrets() {
+    const S = D.secrets || [], box = $('secrets'), p = me ? byId(me.id) : null; box.hidden = !S.length; if (!S.length) return; const found = S.filter((b) => b.name), mine = p ? secretsOf(p.twitch_id) : []; $('secret-n').textContent = p && mine.length ? mine.length + ' of ' + S.length + ' found by you' : found.length ? found.length + ' of ' + S.length + ' found' : 'None found yet';
+    $('secret-grid').replaceChildren(...S.map((b) => { const got = p && (b.who || []).includes(p.twitch_id), c = el('div', 'badge secret' + (got ? ' got' : b.name ? '' : ' dark')), i = el('span', 'bi'), o = el('div', 'own'); i.appendChild(mystery(b.icon)); c.append(i, el('b', null, b.name || '???'), el('span', null, got ? told(b) || b.hint : '\u201C' + b.hint + '\u201D'));
+      if (b.name && b.first) { const f = el('button', 'finder'); f.type = 'button'; f.append(ava(who(b.first.id, b.first.name), 's20'), el('span', null, got && b.first.id === p.twitch_id ? 'You found it first' : 'First: ' + b.first.name)); o.append(open(f, b.first.id), el('span', 'num', got ? 'You have it' : n1((b.who || []).length, 'person', 'people'))); if (got) o.lastChild.className = 'yes'; } else o.append(el('span', null, 'No one has found it')); c.appendChild(o); return c; }));
   }
   function renderFame() {
-    const box = $('fame-grid');
-    if (!D.fame.length) {
-      const now = new Date(), next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-      box.replaceChildren(el('div', 'empty', 'The first winners are crowned on ' + dayFmt.format(next) + '.')); return;
-    }
-    const months = [...new Set(D.fame.map((f) => f.month))];
-    box.replaceChildren(...months.map((m) => {
-      const card = el('div', 'fame-card');
-      card.appendChild(el('h3', null, monthLong.format(asMonth(m))));
-      const champ = D.fame.find((f) => f.month === m && f.award === 'champion');
-      if (champ) {
-        const c = el('div', 'champ'); const t = el('div');
-        t.append(el('b', null, champ.display_name), el('small', null, 'Chatter of the Month'));
-        const a = ava(champ.display_name); c.append(a, t);
-        c.addEventListener('click', () => openProfile(champ.twitch_id)); card.appendChild(c);
-      }
-      const vips = D.fame.filter((f) => f.month === m && f.award === 'vip').sort((a, b) => a.rank - b.rank);
-      if (vips.length) {
-        card.appendChild(el('div', 'mini-h', 'VIP for ' + monthOnly.format(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 15)))));
-        const vl = el('div', 'vip-list');
-        vips.forEach((v) => { const b = el('button'); b.type = 'button'; b.append(ava(v.display_name), document.createTextNode(v.display_name)); b.addEventListener('click', () => openProfile(v.twitch_id)); vl.appendChild(b); });
-        card.appendChild(vl);
-      }
-      return card;
-    }));
+    const box = $('fame-grid'); if (!D.fame.length) { const g = osloParts(new Date()); box.replaceChildren(el('div', 'empty', 'The first winners are crowned on ' + dayFmt.format(new Date(Date.UTC(+g('year'), +g('month'), 1))) + '.')); return; }
+    box.replaceChildren(...[...new Set(D.fame.map((f) => f.month))].map((m) => { const card = el('div', 'card fame-card'), ch = D.fame.find((f) => f.month === m && f.award === 'champion'), v = D.fame.filter((f) => f.month === m && f.award === 'vip').sort((a, b) => a.rank - b.rank); card.appendChild(el('h3', null, monthLong.format(asMonth(m))));
+      if (ch) { const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, ch.display_name), el('small', null, 'Chatter of the Month')); c.append(ava(who(ch.twitch_id, ch.display_name), 's40'), t, icon('crown')); card.appendChild(open(c, ch.twitch_id)); }
+      if (v.length) { const fs = el('div', 'faces'); v.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); const h = el('p', 'mini-h', 'VIP in ' + monthOnly.format(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 15)))); h.style.marginTop = '14px'; card.append(h, fs); } return card; }));
   }
-  function openProfile(id) {
-    const p = byId(id); if (!p) return;
-    const d = $('profile');
-    $('profile-body').replaceChildren(meCard(p, { name: p.display_name, img: me && me.id === id ? me.img : '' }));
-    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
-  }
-  $('profile-close').appendChild(icon('x'));
-  $('profile-close').addEventListener('click', () => $('profile').close());
-  $('profile').addEventListener('click', (e) => { if (e.target === $('profile')) $('profile').close(); });
-  addEventListener('scroll', () => $('nav').classList.toggle('scrolled', scrollY > 8), { passive: true });
 
-  function render() { renderAuth(); renderHero(); renderGoal(); renderRace(); renderBoard(); renderUps(); renderFame(); renderBadges(); }
-  renderAuth(); renderHero(); renderBadges();
-  finishLogin().then(() => { renderAuth(); renderHero(); return load(); }).then(render);
-  setInterval(() => { if (!document.hidden) load().then(() => { renderGoal(); renderRace(); renderBoard(); renderUps(); renderFame(); renderBadges(); if (me) renderHero(); }); }, 120000);
+  // ---------------------------------------------------------------- one person
+  function person(p, opts) {
+    const c = el('div', 'card person' + (opts.mine ? ' reveal' : '')), top = el('div', 'me-top'), t = el('div'), B = el('div', 'me-b');
+    if (!p) { t.append(el('div', 'me-name', opts.name), el('div', 'me-sub', 'No XP yet')); top.append(ava({ display_name: opts.name, img: opts.img }, 's72'), t); B.appendChild(el('p', 'note', 'Chat during a stream to start earning XP. It shows up here right away. If you typed !hideme in chat, type !showme to show your stats again.')); c.append(top, B); return c; }
+    const lv = +p.level, r = rankOf(lv), tot = +p.total_xp, lo = +p.level_xp, hi = +p.next_level_xp, place = D.profiles.indexOf(p) + 1; top.style.setProperty('--c1', RANKS[r].c[0]);
+    t.append(el('div', 'me-name', p.display_name), el('div', 'me-sub', RANKS[r].n + ', #' + place + ' of ' + nf.format(D.profiles.length))); top.append(ava(opts.img && !p.avatar ? Object.assign({}, p, { avatar: opts.img }) : p, 's72'), t, liveGem(r, lv, true));
+    // how fast they go: their own XP per stream lately
+    const S = D.sessions.slice().reverse(), xs = S.map((s) => { const a = (D.att[s.seq] || []).find((x) => x.twitch_id === p.twitch_id); return { s, a, xp: a ? a.xp : 0 }; }), was = xs.filter((x) => x.a).slice(-5), avg = was.length ? was.reduce((q, x) => q + x.xp, 0) / was.length : 0, need = Math.max(0, hi - tot), more = avg ? Math.max(1, Math.ceil(need / avg)) : 0;
+    const prog = el('div', 'me-prog'), pp = el('p'); pp.append(rich('span', 'num', [[nf.format(tot) + ' XP']]), more ? rich('span', null, ['About ', [n1(more, 'stream')], ' to level ' + (lv + 1)]) : el('span', 'num', nf.format(need) + ' XP to level ' + (lv + 1))); prog.append(bar(hi > lo ? (tot - lo) / (hi - lo) * 100 : 100), pp);
+    const st = el('div', 'stats'), mineP = me && me.id !== p.twitch_id ? byId(me.id) : null; [['Streak', +p.streak, 'streak'], ['Best streak', +p.best_streak, 'best_streak'], ['Streams', +p.streams_attended, 'streams_attended'], ['Replies', +p.replies, 'replies']].forEach(([k, v, f]) => { const s = el('div', 'stat'); s.append(el('small', null, k), el('b', 'num', nf.format(v))); if (mineP) s.appendChild(el('em', 'num', 'You: ' + nf.format(+mineP[f]))); st.appendChild(s); }); B.append(prog, st);
+    const miss = BADGES.filter((b) => !has(b, p) && !over(b)).sort((a, b) => b.v(p) / b.goal - a.v(p) / a.goal), got = BADGES.filter((b) => has(b, p));
+    if (opts.mine) {
+      const nx = el('div', 'next'), box = (title, sub, pct) => { const d = el('div', 'nx'); d.append(el('b', null, title), el('span', 'num', sub), bar(pct)); nx.appendChild(d); }, up = RANKS[r + 1]; if (up) box(up.n, nf.format(xpFor(up.lv) - tot) + ' XP to go', (tot - xpFor(RANKS[r].lv)) / (xpFor(up.lv) - xpFor(RANKS[r].lv)) * 100);
+      const at = D.monthly.findIndex((m) => m.twitch_id === p.twitch_id); if (at >= 5) box('VIP next month', nf.format(+D.monthly[4].xp - +D.monthly[at].xp + 1) + ' XP to the top 5', +D.monthly[at].xp / +D.monthly[4].xp * 100); miss.slice(0, 3 - nx.children.length).forEach((b) => box(b.n, nf.format(b.v(p)) + ' of ' + nf.format(b.goal), b.v(p) / b.goal * 100)); const w = el('div', 'sect'); w.append(el('p', 'mini-h', 'Next up for you'), nx); B.appendChild(w);
+    }
+    const max = Math.max(...xs.map((x) => x.xp), 1), hc = el('div', 'hcol'); xs.forEach((x) => { const i = el('i', x.a ? '' : 'no'); i.style.setProperty('--h', x.xp / max * 100 + '%'); hint(i, dayFmt.format(new Date(x.s.started_at)) + ': ' + (x.a ? nf.format(x.xp) + ' XP' : 'not there')); hc.appendChild(i); }); for (let k = xs.length; k < 20; k++) hc.appendChild(el('i', 'non'));
+    const h = el('div', 'sect chart'); h.append(el('p', 'mini-h', 'XP per stream'), hc); B.appendChild(h);
+    const parts = [['Chatting', +p.xp_chat, 'var(--accent)'], ['Replies', +p.xp_replies, 'var(--accent-dim)'], ['Showing up', +p.xp_showing_up, 'var(--gold)'], ['Support', +(p.xp_support || 0), 'var(--support)']].filter((x) => x[1] > 0), sum = parts.reduce((s, x) => s + x[1], 0) || 1, sp = el('div', 'split'), lg = el('div', 'legend');
+    parts.forEach(([n, v, col]) => { const g = el('i'), s = el('span'), d = el('i'); g.style.cssText = 'width:' + (v / sum * 100).toFixed(1) + '%;background:' + col; sp.appendChild(g); d.style.background = col; s.append(d, n + ' ', el('b', null, Math.round(v / sum * 100) + '%')); lg.appendChild(s); }); const src = el('div', 'sect'); src.append(el('p', 'mini-h', 'Where the XP comes from'), sp, lg); B.appendChild(src);
+    const sec = secretsOf(p.twitch_id); if (got.length || sec.length) { const ch = el('div', 'chips'); sec.forEach((b) => { const x = el('span', 'chip'), i = el('span', 'bi'); i.appendChild(mystery(b.icon)); x.append(i, b.name); hint(x, 'Secret badge'); ch.appendChild(x); }); got.forEach((b) => { const x = el('span', 'chip'); x.append(bIcon(b), b.n); hint(x, b.d); ch.appendChild(x); }); const bs = el('div', 'sect'); bs.append(el('p', 'mini-h', 'Badges, ' + count(p) + (sec.length ? ' and ' + sec.length + ' secret' : '')), ch); B.appendChild(bs); }
+    c.append(top, B); if (p.first_seen) B.appendChild(el('p', 'note since', 'Earning XP since ' + dayFmt.format(new Date(p.first_seen)) + '.')); return c;
+  }
+  function openProfile(id) { const p = byId(id); if (!p) return; tip.classList.remove('on'); const d = $('profile'); $('profile-body').replaceChildren(person(p, {})); if (!d.open) d.showModal(); d.scrollTop = 0; }
+  $('profile-close').appendChild(icon('x')); $('profile-close').addEventListener('click', () => $('profile').close()); $('profile').addEventListener('click', (e) => { if (e.target === $('profile')) $('profile').close(); });
+  addEventListener('scroll', () => { $('nav').classList.toggle('scrolled', scrollY > 8); tip.classList.remove('on'); }, { passive: true });
+  const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.querySelectorAll('.links a').forEach((a) => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' }); document.querySelectorAll('section.block').forEach((s) => spy.observe(s));
+
+  let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { fitFeed(); renderRivals(); }, 120); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitFeed(); if (D.ok) renderRivals(); });
+  function lists() { renderGoal(); renderRivals(); renderBand(); renderStream(); renderRace(); renderBoard(); renderFeed(); renderRanks(); renderBadges(); renderSecrets(); renderFame(); }
+  function render() { visit(); renderAuth(); renderHero(); lists(); }
+  renderAuth(); renderHero(); renderBand();
+  /* The very first time there is nothing to show yet: quiet blocks where things will be, so nothing jumps when they arrive. */
+  function sk(h, cls) { const d = el('div', 'sk ' + (cls || '')); d.style.height = h + 'px'; return d; }
+  function many(n, h, cls) { return Array.from({ length: n }, () => sk(h, cls)); }
+  function skeleton() {
+    $('goal').replaceChildren(sk(20, 'w4'), sk(34, 'w6'), sk(64, 'w5'), sk(14), sk(16, 'w8'), sk(76)); $('st').classList.add('none'); $('st').replaceChildren(el('div')); $('st').firstChild.append(sk(400)); $('st-title').textContent = 'Last Stream'; $('st-sub').textContent = '\u00a0'; $('st-prev').replaceChildren(svg(LEFT)); $('st-next').replaceChildren(svg(RIGHT)); $('st-prev').disabled = $('st-next').disabled = true;
+    $('race-rows').replaceChildren(...many(8, 37)); $('champ-rows').replaceChildren(sk(94), ...many(7, 37)); $('board').replaceChildren(...many(10, 37)); $('board-sub').textContent = '\u00a0'; $('feed').replaceChildren(...many(8, 48)); $('rank-grid').replaceChildren(...many(10, 246, 'box')); $('badge-grid').replaceChildren(...many(innerWidth < 760 ? 8 : 12, 184, 'box')); $('fame-grid').replaceChildren(sk(68, 'box w4'));
+  }
+  if (fromLastTime()) { renderAuth(); renderHero(); lists(); } else skeleton();
+  finishLogin().then(() => { renderAuth(); renderHero(); return Promise.all([load(), loadSecrets()]); }).then(() => { render(); if (PREVIEW) preview(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } });
+  setInterval(() => { if (document.hidden) return; Promise.all([load(), loadSecrets()]).then(() => { visit(); if (me || liveNow()) renderHero(); lists(); }); }, 60000);
+
+  function preview() {                                                    // only when the file is opened from a folder
+    const b = el('div'); b.id = 'pv'; const s = el('select'); s.setAttribute('aria-label', 'See it as'); s.appendChild(new Option('logged out', '')); D.profiles.forEach((p) => s.appendChild(new Option(p.display_name, p.twitch_id))); s.value = me ? me.id : '';
+    s.onchange = () => { const p = byId(s.value); me = p ? { id: p.twitch_id, name: p.display_name, img: p.avatar || '' } : null; base = null; up = -1; r.hidden = !me; render(); scrollTo(0, 0); };
+    let up = -1; const r = el('button', null, 'Play rank-up'); r.type = 'button'; r.hidden = !me; r.onclick = () => { up = up < 0 ? rankOf(+byId(me.id).level) : (up + 1) % 9; if (up > 8) up = 0; moment(up, up + 1, RANKS[up + 1].lv - 1, RANKS[up + 1].lv); };
+    const l = el('button', null, 'Pretend live'); l.type = 'button'; l.onclick = () => { fakeLive = !fakeLive; l.textContent = fakeLive ? 'Stop pretending' : 'Pretend live'; pick = null; render(); }; b.append('Preview. See it as', s, r, l); document.body.appendChild(b);
+  }
 })();
 </script>
 </body>
