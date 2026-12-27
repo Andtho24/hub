@@ -101,6 +101,9 @@
   .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
   .fine { margin-top: 14px; font-size: 13px; color: var(--faint); display: flex; align-items: center; gap: 6px; } .fine svg.i { width: 14px; height: 14px; }
 
+  .fol { display: flex; align-items: center; gap: 18px; margin-top: 26px; padding: 14px 14px 14px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); max-width: 500px; }
+  .fol-t { flex: 1; min-width: 0; } .fol-t > b { display: block; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; } .fol-t > b b { font-weight: 750; color: var(--accent); } .fol-t > span { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; } .fol .bar { height: 5px; margin-top: 10px; }
+  .fol-c svg.tw { width: 14px; height: 14px; fill: var(--accent); stroke: none; flex: none; }
   .side { display: grid; gap: 20px; min-width: 0; } .hero.in .side { margin-top: 0; }
   .riv { display: grid; gap: 4px; } .riv button, .riv .you-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px; background: none; text-align: left; } .riv button { cursor: pointer; } .riv button:hover { background: var(--subtle); } .riv .you-row { background: var(--accent-soft); }
   .riv b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .riv small { font-size: 13px; color: var(--muted); } .riv span.num { font-weight: 600; font-size: 14px; }
@@ -286,6 +289,7 @@
     .ranks { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; } .rank, .ranks .sk { flex: 0 0 168px; scroll-snap-align: start; }
     #champ-rows .row:nth-child(n+5) { display: none; } .block { padding-top: 26px; padding-bottom: 26px; }
   }
+  @media (max-width: 760px) { .wrap.hero:not(.in) { padding-top: 28px; padding-bottom: 28px; } .fol { gap: 12px; padding: 13px 13px 13px 15px; } }
 </style>
 </head>
 <body>
@@ -755,16 +759,25 @@
     const s = liveNow(); if (!s) return null; const a = el('a', 'now on'), r = D.att[s.seq] || []; a.href = TWITCH; a.target = '_blank'; a.rel = 'noopener';
     a.append(el('span', 'sq'), rich('span', 'num', [['Live now'], r.length ? ', ' + n1(r.length, 'person', 'people') + ' in chat and ' + nf.format(r.reduce((t, x) => t + x.xp, 0)) + ' XP so far' : ', come say hi'])); return a;
   }
+  /* Follow: the way back when the stream is off, with a countdown to what the next round number brings (channel.json, from the streamer's PC). */
+  const loadChannel = () => (PREVIEW ? Promise.resolve(window.CHANNEL_DEMO) : fetch('channel.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { D.channel = d && +d.followers > 0 ? d : null; }).catch(() => {});
+  const toGo = () => { const c = D.channel; return c && +c.goal > +c.followers ? { left: c.goal - c.followers, n: +c.followers, goal: +c.goal, what: String(c.reward || '').trim() } : null; };
+  const goText = (g) => [[nf.format(g.left)], ' more ' + (g.left === 1 ? 'follower' : 'followers') + (g.what ? ' until ' + g.what : ' to ' + nf.format(g.goal))];
+  function followBox() {
+    const g = toGo(), live = !!liveNow(), c = el('div', 'fol'), t = el('div', 'fol-t'), a = el('a', 'btn ghost', ''); a.href = TWITCH; a.target = '_blank'; a.rel = 'noopener'; a.append(icon('twitch', 'tw'), 'Follow');
+    t.append(g ? rich('b', 'num', goText(g)) : el('b', null, live ? 'New here? Follow along' : 'Not live right now'), el('span', null, live ? 'It’s free, and you get a ping next time.' : 'Follow, and Twitch tells you when I go live.')); if (g) t.appendChild(bar(g.n / g.goal * 100)); c.append(t, a); return c;
+  }
+  function followChip() { const g = toGo(); if (!g || liveNow()) return null; const a = el('a', 'now fol-c'); a.href = TWITCH; a.target = '_blank'; a.rel = 'noopener'; a.append(icon('twitch', 'tw'), rich('span', 'num', goText(g))); return a; }
   function renderHero() {
     const hero = $('hero'), box = $('hero-main'); hero.classList.toggle('in', !!me);
     if (me) {
-      const N = [nowChip(), since()].filter(Boolean); if (byId(me.id)) { const b = el('button', 'btn ghost sm share'); b.type = 'button'; b.append(svg(SHARE), 'Share my card'); b.onclick = shareCard; N.push(b); } $('hero-now').hidden = false; $('hero-now').replaceChildren(...N); box.replaceChildren(!D.ok && !D.error ? waiting() : D.ok ? person(byId(me.id), { name: me.name, img: me.img, mine: true }) : el('div', 'empty', 'Couldn’t load your stats right now.')); return;
+      const N = [nowChip(), since(), followChip()].filter(Boolean); if (byId(me.id)) { const b = el('button', 'btn ghost sm share'); b.type = 'button'; b.append(svg(SHARE), 'Share my card'); b.onclick = shareCard; N.push(b); } $('hero-now').hidden = false; $('hero-now').replaceChildren(...N); box.replaceChildren(!D.ok && !D.error ? waiting() : D.ok ? person(byId(me.id), { name: me.name, img: me.img, mine: true }) : el('div', 'empty', 'Couldn’t load your stats right now.')); return;
     }
     $('hero-now').hidden = true; $('hero-now').replaceChildren(); const w = el('div', 'reveal'), h = el('h1'); h.append('Chat, level up, ', el('span', null, 'unlock streams together.'));
     const cta = el('div', 'cta'), b = el('button', 'btn primary lg'); b.type = 'button'; b.append(icon('twitch', 'tw'), 'Log in with Twitch'); b.addEventListener('click', login);
     const a = el('a', 'btn ghost lg', 'How it works'); a.href = '#how'; cta.append(b, a);
     const f = el('div', 'fine'); f.id = 'login-note'; f.append(icon('lock'), 'No permissions asked. Nothing is saved except in your browser.');
-    const live = nowChip(); if (live) w.appendChild(live); w.append(h, el('p', 'lead', 'Earn XP by chatting during the streams on Twitch. Log in to see your level, your rank and what to go for next.'), cta, f); box.replaceChildren(w);
+    const live = nowChip(); if (live) w.appendChild(live); w.append(h, el('p', 'lead', 'Earn XP by chatting during the streams on Twitch. Log in to see your level, your rank and what to go for next.'), cta, f, followBox()); box.replaceChildren(w);
   }
   /* Logged in: the people right above and below you this month (or overall, before you have XP this month). Shows as many as there is room for. */
   const wide = () => innerWidth > 980;
@@ -1025,8 +1038,8 @@
     $('race-rows').replaceChildren(...many(8, 37)); $('champ-rows').replaceChildren(sk(94), ...many(7, 37)); $('board').replaceChildren(...many(10, 37)); $('board-sub').textContent = '\u00a0'; $('feed').replaceChildren(...many(8, 48)); $('rank-grid').replaceChildren(...many(10, 246, 'box')); $('badge-grid').replaceChildren(...many(innerWidth < 760 ? 8 : 12, 184, 'box')); $('fame-grid').replaceChildren(sk(68, 'box w4'));
   }
   if (fromLastTime()) { renderAuth(); renderHero(); lists(); } else skeleton();
-  finishLogin().then(() => { renderAuth(); renderHero(); return Promise.all([load(), loadSecrets()]); }).then(() => { render(); if (PREVIEW) preview(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } });
-  setInterval(() => { if (document.hidden) return; Promise.all([load(), loadSecrets()]).then(() => { visit(); if (me || liveNow()) renderHero(); lists(); }); }, 60000);
+  finishLogin().then(() => { renderAuth(); renderHero(); return Promise.all([load(), loadSecrets(), loadChannel()]); }).then(() => { render(); if (PREVIEW) preview(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } });
+  setInterval(() => { if (document.hidden) return; Promise.all([load(), loadSecrets(), loadChannel()]).then(() => { visit(); if (me || liveNow()) renderHero(); lists(); }); }, 60000);
 
   function preview() {                                                    // only when the file is opened from a folder
     const b = el('div'); b.id = 'pv'; const s = el('select'); s.setAttribute('aria-label', 'See it as'); s.appendChild(new Option('logged out', '')); D.profiles.forEach((p) => s.appendChild(new Option(p.display_name, p.twitch_id))); s.value = me ? me.id : '';
