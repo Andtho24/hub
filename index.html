@@ -263,6 +263,9 @@
   .gain { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 36px; padding: 5px 14px; border-radius: 12px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 13.5px; font-weight: 500; color: var(--muted); } .gain b { color: var(--text); font-weight: 600; } .gain b:first-of-type { color: var(--accent); }
   /* the player card */
   .btn:disabled { opacity: .5; }
+  /* the VIP badge from chat */
+  .vipb, .step .vipb { display: inline-block; width: 1.28em; height: 1.28em; margin: 0; vertical-align: -.27em; border-radius: 26%; background: linear-gradient(155deg, #FF3DB4, #E4008C); } .mini-h .vipb { margin-right: 2px; } .vipb svg { display: block; width: 100%; height: 100%; } .row .tag.badge-t { min-width: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; width: 46px; } .badge-t .vipb { width: 23px; height: 23px; } .card-h h3 .vipb { margin-right: 3px; } .cut .vipb { width: 17px; height: 17px; margin-left: 2px; vertical-align: -4px; }
+  @media (max-width: 760px) { #race-rows .row { grid-template-columns: 22px auto minmax(0, 1fr) auto 22px; } #race-rows .row .tag { display: block; min-width: 0; width: 22px; padding: 0; border: 0; background: none; } #race-rows .row .tag.badge-t { display: grid; } .badge-t .vipb { width: 20px; height: 20px; } }
   /* the holo card */
   .holo { position: relative; z-index: 0; display: block; width: min(330px, 74vw); aspect-ratio: 5 / 7; margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1100px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } .holo:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; border-radius: 22px; }
   .holo-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; } .holo-in canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6.4% / 4.57%; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .holo-in .b { transform: rotateY(180deg); } .holo-glow { position: absolute; z-index: -1; inset: 8% 4% -3%; border-radius: 40px; filter: blur(30px); opacity: .5; }
@@ -325,9 +328,9 @@
   </section>
 
   <section class="block wrap" id="race">
-    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top 5 get VIP next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
+    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top 5 get <i data-vip></i> next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
     <div class="g-main">
-      <div class="card"><div class="card-h"><h3>VIP Race</h3><span class="sub">All XP this month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p></div>
+      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">All XP this month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p></div>
       <div class="card"><div class="card-h"><h3>Chatter of the Month</h3><span class="sub">Only XP from chatting</span></div><div id="champ-rows"></div></div>
     </div>
   </section>
@@ -367,7 +370,7 @@
       <div class="step sup"><b>50 XP</b><span>for your own sub or resub (Tier 2: 75, Tier 3: 100), and +10% XP from chatting.</span></div>
       <div class="step sup"><b>25 XP</b><span>for each sub you gift. 5 XP per 100 Bits or per $1 tipped.</span></div>
       <div class="step sup"><b>Max 300</b><span>XP a month from support. The rest is earned by showing up and chatting.</span></div>
-      <div class="step prize"><b>Monthly</b><span>Top 5 get VIP. The Chatter of the Month gets a gifted sub.</span></div>
+      <div class="step prize"><b>Monthly</b><span>Top 5 get <i data-vip></i>. The Chatter of the Month gets a gifted sub.</span></div>
     </div>
     <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!rank</code> your place in the race</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
   </section>
@@ -662,6 +665,9 @@
   const who = (id, name) => byId(id) || (D.name && D.name.get(name)) || { display_name: name };
   const open = (node, id) => { if (byId(id)) node.addEventListener('click', () => openProfile(id)); return node; };
   function face(id, name, small) { const f = el('button', 'face'); f.type = 'button'; f.append(ava(who(id, name), 's20'), el('span', null, name)); if (small != null) f.appendChild(el('em', 'num', small)); return open(f, id || who(null, name).twitch_id); }
+  const VIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 6.4h7.4l3.5 4.9L12 18.9 4.8 11.3z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><path d="M8.3 6.4 12 11.3 4.8 11.3zM15.7 6.4l3.5 4.9H12z" fill="#FFD3EC"/><path d="M12 11.3h7.2L12 18.9z" fill="#FFE6F4"/></svg>';
+  function vip() { const s = el('span', 'vipb'); s.innerHTML = VIP; s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'VIP'); s.title = 'VIP'; return s; }
+  document.querySelectorAll('[data-vip]').forEach((n) => n.replaceWith(vip()));
   function rel(iso) {
     const s = (Date.now() - Date.parse(iso)) / 1000;
     if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago';
@@ -971,10 +977,11 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
   }
 
   // ---------------------------------------------------------------- race, leaderboard, news
+  const tagVip = () => { const t = el('div', 'tag badge-t'); t.appendChild(vip()); return t; };
   function personRow(it, i, cls, move) {
     const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '') + (cls || '')); r.tabIndex = 0; r.setAttribute('role', 'button');
     const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, it.unit || 'XP')); const nm = el('div', 'nm', it.name), chip = moveChip(move); if (chip) nm.appendChild(chip);
-    r.append(el('div', 'rk num', String(i + 1)), ava(who(it.id, it.name)), nm, v, el('div', 'tag' + (it.vip ? ' vip' : ''), it.tag || '')); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); }); return open(r, it.id);
+    r.append(el('div', 'rk num', String(i + 1)), ava(who(it.id, it.name)), nm, v, it.tag === 'VIP' ? tagVip() : el('div', 'tag' + (it.vip ? ' vip' : ''), it.tag || '')); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); }); return open(r, it.id);
   }
   const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthOnly = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }), asMonth = (m) => new Date(m + '-15T12:00:00Z');
   const daysLeft = () => { const g = osloParts(new Date()); return new Date(Date.UTC(+g('year'), +g('month'), 0)).getUTCDate() - +g('day'); };
@@ -984,7 +991,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(el('div', 'empty', 'Couldn’t load this right now.')); return; }
     if (!M.length) { rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.')); champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
     const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth()), out = [];
-    M.slice(0, 8).forEach((m, i) => { if (i === 5) out.push(el('div', 'cut num', nf.format(+M[4].xp - +m.xp + 1) + ' XP away from VIP')); out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '', vip: true }, i, i >= 5 ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out);
+    M.slice(0, 8).forEach((m, i) => { if (i === 5) { const c = el('div', 'cut num'), t = el('span'); t.append(nf.format(+M[4].xp - +m.xp + 1) + ' XP away from ', vip()); c.appendChild(t); out.push(c); }; out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '', vip: true }, i, i >= 5 ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out);
     if (me) { const at = M.findIndex((m) => m.twitch_id === me.id); if (at >= 5) mine.append('You are ', el('b', null, '#' + (at + 1)), '. ' + nf.format(+M[4].xp - +M[at].xp + 1) + ' XP more and you’re in the top 5.'); else if (at >= 0) mine.append('You are ', el('b', null, '#' + (at + 1)), '. Keep it up to stay in the top 5!'); else mine.textContent = 'Chat during a stream to join the race.'; }
     const C = M.filter((m) => +m.chat_xp > 0).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 8); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
     const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', nf.format(+C[0].chat_xp) + ' XP, ' + (C[1] ? nf.format(+C[0].chat_xp - +C[1].chat_xp) + ' ahead' : 'leading'))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown'));
@@ -1054,7 +1061,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     const box = $('fame-grid'); if (!D.fame.length) { const g = osloParts(new Date()); box.replaceChildren(el('div', 'empty', 'The first winners are crowned on ' + dayFmt.format(new Date(Date.UTC(+g('year'), +g('month'), 1))) + '.')); return; }
     box.replaceChildren(...[...new Set(D.fame.map((f) => f.month))].map((m) => { const card = el('div', 'card fame-card'), ch = D.fame.find((f) => f.month === m && f.award === 'champion'), v = D.fame.filter((f) => f.month === m && f.award === 'vip').sort((a, b) => a.rank - b.rank); card.appendChild(el('h3', null, monthLong.format(asMonth(m))));
       if (ch) { card.appendChild(trophy(ch.display_name, m)); const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, ch.display_name), el('small', null, 'Chatter of the Month')); c.append(ava(who(ch.twitch_id, ch.display_name), 's40'), t, icon('crown')); card.appendChild(open(c, ch.twitch_id)); }
-      if (v.length) { const fs = el('div', 'faces'); v.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); const h = el('p', 'mini-h', 'VIP in ' + monthOnly.format(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 15)))); h.style.marginTop = '14px'; card.append(h, fs); } return card; }));
+      if (v.length) { const fs = el('div', 'faces'); v.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); const h = el('p', 'mini-h'); h.append(vip(), ' in ' + monthOnly.format(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 15)))); h.style.marginTop = '14px'; card.append(h, fs); } return card; }));
   }
 
   // ---------------------------------------------------------------- one person
@@ -1069,8 +1076,8 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     const st = el('div', 'stats'), mineP = me && me.id !== p.twitch_id ? byId(me.id) : null; [['Streak', +p.streak, 'streak'], ['Best streak', +p.best_streak, 'best_streak'], ['Streams', +p.streams_attended, 'streams_attended'], ['Replies', +p.replies, 'replies']].forEach(([k, v, f]) => { const s = el('div', 'stat'); s.append(el('small', null, k), el('b', 'num', nf.format(v))); if (mineP) s.appendChild(el('em', 'num', 'You: ' + nf.format(+mineP[f]))); st.appendChild(s); }); B.append(prog, st);
     const miss = BADGES.filter((b) => !has(b, p) && !over(b)).sort((a, b) => b.v(p) / b.goal - a.v(p) / a.goal), got = BADGES.filter((b) => has(b, p));
     if (opts.mine) {
-      const nx = el('div', 'next'), box = (title, sub, pct) => { const d = el('div', 'nx'); d.append(el('b', null, title), el('span', 'num', sub), bar(pct)); nx.appendChild(d); }, up = RANKS[r + 1]; if (up) box(up.n, nf.format(xpFor(up.lv) - tot) + ' XP to go', (tot - xpFor(RANKS[r].lv)) / (xpFor(up.lv) - xpFor(RANKS[r].lv)) * 100);
-      const at = D.monthly.findIndex((m) => m.twitch_id === p.twitch_id); if (at >= 5) box('VIP next month', nf.format(+D.monthly[4].xp - +D.monthly[at].xp + 1) + ' XP to the top 5', +D.monthly[at].xp / +D.monthly[4].xp * 100); miss.slice(0, 3 - nx.children.length).forEach((b) => box(b.n, nf.format(b.v(p)) + ' of ' + nf.format(b.goal), b.v(p) / b.goal * 100)); const w = el('div', 'sect'); w.append(el('p', 'mini-h', 'Next up for you'), nx); B.appendChild(w);
+      const nx = el('div', 'next'), box = (title, sub, pct) => { const d = el('div', 'nx'); const b = el('b'); b.append(...[].concat(title)); d.append(b, el('span', 'num', sub), bar(pct)); nx.appendChild(d); }, up = RANKS[r + 1]; if (up) box(up.n, nf.format(xpFor(up.lv) - tot) + ' XP to go', (tot - xpFor(RANKS[r].lv)) / (xpFor(up.lv) - xpFor(RANKS[r].lv)) * 100);
+      const at = D.monthly.findIndex((m) => m.twitch_id === p.twitch_id); if (at >= 5) box([vip(), ' next month'], nf.format(+D.monthly[4].xp - +D.monthly[at].xp + 1) + ' XP to the top 5', +D.monthly[at].xp / +D.monthly[4].xp * 100); miss.slice(0, 3 - nx.children.length).forEach((b) => box(b.n, nf.format(b.v(p)) + ' of ' + nf.format(b.goal), b.v(p) / b.goal * 100)); const w = el('div', 'sect'); w.append(el('p', 'mini-h', 'Next up for you'), nx); B.appendChild(w);
     }
     const max = Math.max(...xs.map((x) => x.xp), 1), hc = el('div', 'hcol'); xs.forEach((x) => { const i = el('i', x.a ? '' : 'no'); i.style.setProperty('--h', x.xp / max * 100 + '%'); hint(i, dayFmt.format(new Date(x.s.started_at)) + ': ' + (x.a ? nf.format(x.xp) + ' XP' : 'not there')); hc.appendChild(i); }); for (let k = xs.length; k < 20; k++) hc.appendChild(el('i', 'non'));
     const h = el('div', 'sect chart'); h.append(el('p', 'mini-h', 'XP per stream'), hc); B.appendChild(h);
