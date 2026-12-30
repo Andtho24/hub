@@ -301,6 +301,17 @@
     #champ-rows .row:nth-child(n+5) { display: none; } .block { padding-top: 26px; padding-bottom: 26px; }
   }
   @media (max-width: 760px) { .wrap.hero:not(.in) { padding-top: 28px; padding-bottom: 28px; } .fol { gap: 12px; padding: 13px 13px 13px 15px; } }
+
+  /* new here? the three things to know, before anything else */
+  .quick { list-style: none; margin: 0 0 30px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: q; } .quick[hidden] { display: none; }
+  .quick li { counter-increment: q; position: relative; padding: 16px 18px 17px 58px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); } .quick li::before { content: counter(q); position: absolute; left: 17px; top: 17px; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; }
+  .quick b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; } .quick span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  @media (max-width: 760px) {
+    .quick { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); } .quick li { border: 0; border-radius: 0; background: none; padding: 13px 16px 13px 56px; } .quick li + li { border-top: 1px solid var(--border); } .quick li::before { left: 15px; top: 14px; }
+    .badges { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; } .badges::-webkit-scrollbar { display: none; } .badge, .badges .sk { flex: 0 0 176px; scroll-snap-align: start; } #badge-more { display: none; }
+    .steps { gap: 0; } .step { padding: 16px 16px 15px; }
+    .block { padding-top: 20px; padding-bottom: 20px; } #feed > :nth-child(n+4), #champ-rows .row:nth-child(n+4) { display: none; } .sec-h { margin-bottom: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -318,6 +329,7 @@
       <div id="hero-main"></div>
       <aside class="side"><div class="card goal reveal" id="goal" aria-live="polite"><div class="empty">Loading the community goal...</div></div><div class="card" id="rivals" hidden></div></aside>
     </section>
+    <div class="wrap"><ol class="quick" id="quick" hidden><li><b>Chat</b><span>10 XP for every 10 minutes you chat while the stream is live</span></li><li><b>Come back</b><span>15 XP for showing up, more when you do it several streams in a row</span></li><li><b>Level up</b><span>New ranks and badges, and the top 5 every month get VIP</span></li></ol></div>
     <div class="wrap"><div class="band" id="band" aria-label="The community in numbers"></div></div>
   </div>
 
@@ -737,7 +749,7 @@
   }
   function followChip() { const g = toGo(); if (!g || liveNow()) return null; const a = el('a', 'now fol-c'); a.href = TWITCH; a.target = '_blank'; a.rel = 'noopener'; a.append(icon('twitch', 'tw'), rich('span', 'num', goText(g))); return a; }
   function renderHero() {
-    const hero = $('hero'), box = $('hero-main'); hero.classList.toggle('in', !!me);
+    const hero = $('hero'), box = $('hero-main'); hero.classList.toggle('in', !!me); $('quick').hidden = !!me;
     if (me) {
       const N = [nowChip(), since(), followChip()].filter(Boolean); if (byId(me.id)) { const b = el('button', 'btn ghost sm share'); b.type = 'button'; b.append(svg(SHARE), 'My card'); b.onclick = shareCard; N.push(b); } $('hero-now').hidden = false; $('hero-now').replaceChildren(...N); box.replaceChildren(!D.ok && !D.error ? waiting() : D.ok ? person(byId(me.id), { name: me.name, img: me.img, mine: true }) : el('div', 'empty', 'Couldn’t load your stats right now.')); return;
     }
@@ -1008,7 +1020,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     else { sub.textContent = 'Everyone by total XP. The arrows show the change since the last stream.'; items = D.profiles.map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.total_xp, tag: 'Lv ' + p.level })); }
     const mv = board === 'streak' ? {} : moves(items, board === 'all' || (D.last && D.last.month === osloMonth())); let list = items.map((it, i) => [it, i]); if (q) list = list.filter(([it]) => it.name.toLowerCase().includes(q));
     if (!list.length) { box.replaceChildren(el('div', 'empty', q ? 'No one here with that name.' : board === 'streak' ? 'No streaks yet. Show up in two streams in a row to start one.' : 'No XP yet. It is counted while the stream is live.')); more.hidden = true; return; }
-    box.replaceChildren(...list.slice(0, boardAll || q ? 200 : 10).map(([it, i]) => personRow(it, i, '', mv[it.id]))); more.hidden = !!q || list.length <= 10; more.textContent = boardAll ? 'Show less' : 'Show all ' + Math.min(200, list.length); fitFeed();
+    const few = innerWidth <= 760 ? 6 : 10; box.replaceChildren(...list.slice(0, boardAll || q ? 200 : few).map(([it, i]) => personRow(it, i, '', mv[it.id]))); more.hidden = !!q || list.length <= few; more.textContent = boardAll ? 'Show less' : 'Show all ' + Math.min(200, list.length); fitFeed();
   }
   function renderFeed() {
     const ev = [], S = D.sessions, box = $('feed'); if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the news right now.')); return; }
@@ -1041,7 +1053,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     const p = me ? byId(me.id) : null, N = D.profiles.length, own = (b) => D.profiles.filter((q) => has(b, q)).length, list = BADGES.slice();
     if (p) list.sort((a, b) => has(b, p) - has(a, p) || over(a) - over(b) || Math.min(1, b.v(p) / b.goal) - Math.min(1, a.v(p) / a.goal));
     const k = $('badge-n'); k.hidden = !p; if (p) k.textContent = count(p) + ' earned';
-    $('badge-grid').replaceChildren(...(badgeAll ? list : list.slice(0, innerWidth < 760 ? 8 : 12)).map((b) => {
+    $('badge-grid').replaceChildren(...(badgeAll ? list : list.slice(0, innerWidth <= 760 ? 99 : 12)).map((b) => {
       const n = own(b), mine = p && has(b, p), gone = over(b) && !mine, c = el('div', 'badge' + (mine ? ' got' : '')), o = el('div', 'own'); c.append(bIcon(b), el('b', null, b.n), el('span', null, b.d)); if (p && !mine && !gone) c.appendChild(bar(b.v(p) / b.goal * 100));
       o.append(mine ? el('strong', null, 'You have it') : gone ? el('span', null, 'Not available anymore') : p ? el('span', 'num', nf.format(Math.min(b.v(p), b.goal)) + ' of ' + nf.format(b.goal)) : el('span', null, n ? n1(n, 'person has', 'people have') + ' it' : 'No one yet')); if (p || gone) o.appendChild(el('span', 'num', n ? Math.max(1, Math.round(n / N * 100)) + '% have it' : 'No one yet')); c.appendChild(o); return c;
     })); $('badge-more').textContent = badgeAll ? 'Show fewer' : 'Show all ' + BADGES.length + ' badges';
@@ -1100,7 +1112,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
   function many(n, h, cls) { return Array.from({ length: n }, () => sk(h, cls)); }
   function skeleton() {
     $('goal').replaceChildren(sk(20, 'w4'), sk(34, 'w6'), sk(64, 'w5'), sk(14), sk(16, 'w8'), sk(76)); $('st').classList.add('none'); $('st').replaceChildren(el('div')); $('st').firstChild.append(sk(400)); $('st-title').textContent = 'Last Stream'; $('st-sub').textContent = '\u00a0'; $('st-prev').replaceChildren(svg(LEFT)); $('st-next').replaceChildren(svg(RIGHT)); $('st-prev').disabled = $('st-next').disabled = true;
-    $('race-rows').replaceChildren(...many(8, 37)); $('champ-rows').replaceChildren(sk(94), ...many(7, 37)); $('board').replaceChildren(...many(10, 37)); $('board-sub').textContent = '\u00a0'; $('feed').replaceChildren(...many(8, 48)); $('rank-grid').replaceChildren(...many(10, 246, 'box')); $('badge-grid').replaceChildren(...many(innerWidth < 760 ? 8 : 12, 184, 'box')); $('fame-grid').replaceChildren(sk(68, 'box w4'));
+    $('race-rows').replaceChildren(...many(8, 37)); $('champ-rows').replaceChildren(sk(94), ...many(7, 37)); $('board').replaceChildren(...many(10, 37)); $('board-sub').textContent = '\u00a0'; $('feed').replaceChildren(...many(8, 48)); $('rank-grid').replaceChildren(...many(10, 246, 'box')); $('badge-grid').replaceChildren(...many(innerWidth <= 760 ? 4 : 12, 184, 'box')); $('fame-grid').replaceChildren(sk(68, 'box w4'));
   }
   if (fromLastTime()) { renderAuth(); renderHero(); lists(); } else skeleton();
   finishLogin().then(() => { renderAuth(); renderHero(); return Promise.all([load(), loadSecrets(), loadChannel()]); }).then(() => { render(); if (PREVIEW) preview(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } });
