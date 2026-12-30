@@ -266,6 +266,7 @@
   /* the VIP badge from chat */
   .vipb, .step .vipb { display: inline-block; width: 1.28em; height: 1.28em; margin: 0; vertical-align: -.27em; border-radius: 26%; background: linear-gradient(155deg, #FF3DB4, #E4008C); } .mini-h .vipb { margin-right: 2px; } .vipb svg { display: block; width: 100%; height: 100%; } .row .tag.badge-t { min-width: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; width: 46px; } .badge-t .vipb { width: 23px; height: 23px; } .card-h h3 .vipb { margin-right: 3px; } .cut .vipb { width: 17px; height: 17px; margin-left: 2px; vertical-align: -4px; }
   @media (max-width: 760px) { #race-rows .row { grid-template-columns: 22px auto minmax(0, 1fr) auto 22px; } #race-rows .row .tag { display: block; min-width: 0; width: 22px; padding: 0; border: 0; background: none; } #race-rows .row .tag.badge-t { display: grid; } .badge-t .vipb { width: 20px; height: 20px; } }
+  .badge-t.has .vipb { filter: grayscale(1); opacity: .5; } .vip-note { display: flex; align-items: center; gap: 8px; } .vip-note[hidden] { display: none; } .vip-note .vipb { width: 17px; height: 17px; display: block; }
   /* the holo card */
   .holo { position: relative; z-index: 0; display: block; width: min(330px, 74vw); aspect-ratio: 5 / 7; margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1100px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } .holo:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; border-radius: 22px; }
   .holo-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; } .holo-in canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6.4% / 4.57%; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .holo-in .b { transform: rotateY(180deg); } .holo-glow { position: absolute; z-index: -1; inset: 8% 4% -3%; border-radius: 40px; filter: blur(30px); opacity: .5; }
@@ -312,6 +313,7 @@
     .steps { gap: 0; } .step { padding: 16px 16px 15px; }
     .block { padding-top: 20px; padding-bottom: 20px; } #feed > :nth-child(n+4), #champ-rows .row:nth-child(n+4) { display: none; } .sec-h { margin-bottom: 14px; }
   }
+  .was { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -329,7 +331,7 @@
       <div id="hero-main"></div>
       <aside class="side"><div class="card goal reveal" id="goal" aria-live="polite"><div class="empty">Loading the community goal...</div></div><div class="card" id="rivals" hidden></div></aside>
     </section>
-    <div class="wrap"><ol class="quick" id="quick" hidden><li><b>Chat</b><span>10 XP for every 10 minutes you chat while the stream is live</span></li><li><b>Come back</b><span>15 XP for showing up, more when you do it several streams in a row</span></li><li><b>Level up</b><span>New ranks and badges, and the top 5 every month get VIP</span></li></ol></div>
+    <div class="wrap"><ol class="quick" id="quick" hidden><li><b>Chat</b><span>10 XP for every 10 minutes you chat while the stream is live</span></li><li><b>Come back</b><span>15 XP for showing up, more when you do it several streams in a row</span></li><li><b>Level up</b><span>New ranks and badges, and 5 new people get VIP every month</span></li></ol></div>
     <div class="wrap"><div class="band" id="band" aria-label="The community in numbers"></div></div>
   </div>
 
@@ -340,9 +342,9 @@
   </section>
 
   <section class="block wrap" id="race">
-    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top 5 get <i data-vip></i> next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
+    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The first 5 without <i data-vip></i> get it next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
     <div class="g-main">
-      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">All XP this month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p></div>
+      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">All XP this month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><p class="note vip-note" id="race-has" hidden><span class="badge-t has"><i data-vip></i></span>Has it already and keeps it. The spot goes to the next one.</p></div>
       <div class="card"><div class="card-h"><h3>Chatter of the Month</h3><span class="sub">Only XP from chatting</span></div><div id="champ-rows"></div></div>
     </div>
   </section>
@@ -382,7 +384,7 @@
       <div class="step sup"><b>50 XP</b><span>for your own sub or resub (Tier 2: 75, Tier 3: 100), and +10% XP from chatting.</span></div>
       <div class="step sup"><b>25 XP</b><span>for each sub you gift. 5 XP per 100 Bits or per $1 tipped.</span></div>
       <div class="step sup"><b>Max 300</b><span>XP a month from support. The rest is earned by showing up and chatting.</span></div>
-      <div class="step prize"><b>Monthly</b><span>Top 5 get <i data-vip></i>. The Chatter of the Month gets a gifted sub.</span></div>
+      <div class="step prize"><b>Monthly</b><span>The first 5 without <i data-vip></i> get it. The Chatter of the Month gets a gifted sub.</span></div>
     </div>
     <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!rank</code> your place in the race</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
   </section>
@@ -567,6 +569,7 @@
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const osloParts = (d) => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d); return (t) => p.find((x) => x.type === t).value; };
   const osloMonth = (d) => { const g = osloParts(d || new Date()); return g('year') + '-' + g('month'); };
+  const monthBefore = () => { const [y, m] = osloMonth().split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); };
   function load() {
     return Promise.all([
       get('xp_public_profiles?select=*&order=total_xp.desc,display_name.asc&limit=1000'),
@@ -576,19 +579,20 @@
       get('xp_public_levelups?select=*&level=in.(' + RANKS.slice(1).map((r) => r.lv).join(',') + ')&order=reached_at.asc&limit=1000').catch(() => []),
       get('xp_public_sessions?select=*&order=seq.desc&limit=20'),
       get('xp_public_hall_of_fame?select=*&order=month.desc,award.asc,rank.asc&limit=300').catch(() => []),
-    ]).then((A) => {
+    ]).then((A) => A[1].length ? A : get('xp_public_monthly?select=twitch_id,display_name,xp,chat_xp&month=eq.' + monthBefore() + '&order=xp.desc,display_name.asc&limit=200').catch(() => []).then((old) => A.concat([old])))      // a new month and no stream yet: how the last one ended
+    .then((A) => {
       const s = A[5], page = (from) => get('xp_public_attendance?select=twitch_id,seq,blocks,attended,xp&seq=gte.' + s[s.length - 1].seq + '&order=seq.desc,xp.desc,twitch_id.asc&limit=1000&offset=' + from).then((r) => r.length === 1000 && from < 5000 ? page(from + 1000).then((n) => r.concat(n)) : r);
       return (s.length ? page(0).catch(() => []) : Promise.resolve([])).then((rows) => { D.stale = false; take(A, rows); if (!PREVIEW) try { localStorage.setItem(KEEP, JSON.stringify({ v: 1, at: Date.now(), month: osloMonth(), A, rows })); } catch (e) {} });
     }).catch((e) => { console.error(e); D.error = !D.ok; });
   }
-  function take([p, m, g, u, first, s, f], rows) {
-    Object.assign(D, { ok: true, error: false, profiles: p, monthly: m, goals: g, ups: u, sessions: s, fame: (PREVIEW && window.FAME_DEMO) || f }); D.by = new Map(p.map((x) => [x.twitch_id, x])); D.name = new Map(p.map((x) => [x.display_name, x])); D.firsts = {};
+  function take([p, m, g, u, first, s, f, old], rows) {
+    Object.assign(D, { before: old || [], ok: true, error: false, profiles: p, monthly: m, goals: g, ups: u, sessions: s, fame: (PREVIEW && window.FAME_DEMO) || f }); D.by = new Map(p.map((x) => [x.twitch_id, x])); D.name = new Map(p.map((x) => [x.display_name, x])); D.firsts = {};
     first.forEach((x) => { if (!D.firsts[x.level]) D.firsts[x.level] = x; }); D.att = {}; rows.filter((r) => D.by.has(r.twitch_id)).forEach((r) => { (D.att[r.seq] = D.att[r.seq] || []).push(Object.assign(r, { xp: +r.xp || 0 })); });
     const n = D.sessions[0]; D.last = null; if (n) { const xp = {}; (D.att[n.seq] || []).forEach((r) => { xp[r.twitch_id] = r.xp; }); D.last = { seq: n.seq, xp, month: osloMonth(new Date(n.started_at)) }; }
   }
   /* The numbers from last time are kept in this browser, so the page is full the moment it opens. The new ones replace them a second later. */
   const KEEP = 'hub-data';
-  function fromLastTime() { if (PREVIEW) return false; try { const c = JSON.parse(localStorage.getItem(KEEP)); if (!c || c.v !== 1 || c.month !== osloMonth() || Date.now() - c.at > 14 * 864e5 || !Array.isArray(c.A) || c.A.length !== 7) return false; take(c.A, c.rows || []); D.stale = Date.now() - c.at > 18e4; return true; } catch (e) { return false; } }
+  function fromLastTime() { if (PREVIEW) return false; try { const c = JSON.parse(localStorage.getItem(KEEP)); if (!c || c.v !== 1 || c.month !== osloMonth() || Date.now() - c.at > 14 * 864e5 || !Array.isArray(c.A) || c.A.length !== 7) return false; const v = JSON.parse(localStorage.getItem('hub-vips') || 'null'); if (v) { D.has = new Set(v.vip || []); D.mods = new Set(v.mod || []); } take(c.A, c.rows || []); D.stale = Date.now() - c.at > 18e4; return true; } catch (e) { return false; } }
   const byId = (id) => D.by && D.by.get(id);
   /* Live = the newest stream has no end time AND someone was seen in chat lately. (If the PC is turned off right after a
      stream, that stream has no end time until the next day, so the end time alone would say "live" all night.) */
@@ -712,7 +716,7 @@
     { n: 'Marathon', d: 'Active for 2 hours in one stream', ic: 'timer', v: (p) => +p.longest_blocks, goal: 12 },
     { n: 'Level 10', d: 'Reached level 10 (4,500 XP)', ic: 'star', v: (p) => +p.level, goal: 10 },
     { n: 'Goal Helper', d: 'Helped unlock a community goal', ic: 'trophy', v: (p) => +p.goals_helped, goal: 1 },
-    { n: 'Top 5', d: 'Finished a month in the top 5', ic: 'medal', v: (p) => +(p.vip_months || 0), goal: 1 },
+    { n: 'Monthly VIP', d: 'Finished a month in the VIP spots', ic: 'medal', v: (p) => +(p.vip_months || 0), goal: 1 },
     { n: 'Champion', d: 'Chatter of the Month', ic: 'crown', v: (p) => +(p.champion_months || 0), goal: 1 },
     { n: 'Part of the Furniture', d: 'Showed up in 250 streams', ic: 'chair', v: (p) => +p.streams_attended, goal: 250 },
     { n: 'Never Sleeps', d: '50 streams in a row', ic: 'moon', v: (p) => +p.best_streak, goal: 50 },
@@ -740,6 +744,10 @@
     a.append(el('span', 'sq'), rich('span', 'num', [['Live now'], r.length ? ', ' + n1(r.length, 'person', 'people') + ' in chat and ' + nf.format(r.reduce((t, x) => t + x.xp, 0)) + ' XP so far' : ', come say hi'])); return a;
   }
   /* Follow: the way back when the stream is off, with a countdown to what the next round number brings (channel.json, from the streamer's PC). */
+  /* Who has VIP already (vips.json, from the streamer's PC). They keep it and their place in the race; the spot goes to the next one. Mods can't have VIP. */
+  const loadVips = () => (PREVIEW ? Promise.resolve(window.VIPS_DEMO) : fetch('vips.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { if (!d) return; D.has = new Set(d.vip || []); D.mods = new Set(d.mod || []); if (!PREVIEW) try { localStorage.setItem('hub-vips', JSON.stringify(d)); } catch (e) {} }).catch(() => {});
+  const hasVip = (id) => !!D.has && D.has.has(id), isMod = (id) => !!D.mods && D.mods.has(id), spots = (M) => { const free = M.filter((m) => !hasVip(m.twitch_id) && !isMod(m.twitch_id)).slice(0, 5), ids = new Set(free.map((m) => m.twitch_id)), last = free.length ? M.indexOf(free[free.length - 1]) : -1; return { ids, last, full: free.length === 5, cut: free.length ? +free[free.length - 1].xp : 0, won: (m) => ids.has(m.twitch_id) }; };
+  const spotTag = (S, m) => S.won(m) ? 'VIP' : hasVip(m.twitch_id) ? 'has' : '';
   const loadChannel = () => (PREVIEW ? Promise.resolve(window.CHANNEL_DEMO) : fetch('channel.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { D.channel = d && +d.followers > 0 ? d : null; }).catch(() => {});
   const toGo = () => { const c = D.channel; return c && +c.goal > +c.followers ? { left: c.goal - c.followers, n: +c.followers, goal: +c.goal, what: String(c.reward || '').trim() } : null; };
   const goText = (g) => [[nf.format(g.left)], ' more ' + (g.left === 1 ? 'follower' : 'followers') + (g.what ? ' until ' + g.what : ' to ' + nf.format(g.goal))];
@@ -989,23 +997,28 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
   }
 
   // ---------------------------------------------------------------- race, leaderboard, news
-  const tagVip = () => { const t = el('div', 'tag badge-t'); t.appendChild(vip()); return t; };
+  const tagVip = (has) => { const t = el('div', 'tag badge-t' + (has ? ' has' : '')), v = vip(); if (has) { v.title = 'Has VIP already'; v.setAttribute('aria-label', v.title); } t.appendChild(v); return t; };
   function personRow(it, i, cls, move) {
     const r = el('div', 'row' + (i < 3 ? ' top' : '') + (me && it.id === me.id ? ' me' : '') + (cls || '')); r.tabIndex = 0; r.setAttribute('role', 'button');
     const v = el('div', 'val num', nf.format(it.val)); v.appendChild(el('small', null, it.unit || 'XP')); const nm = el('div', 'nm', it.name), chip = moveChip(move); if (chip) nm.appendChild(chip);
-    r.append(el('div', 'rk num', String(i + 1)), ava(who(it.id, it.name)), nm, v, it.tag === 'VIP' ? tagVip() : el('div', 'tag' + (it.vip ? ' vip' : ''), it.tag || '')); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); }); return open(r, it.id);
+    r.append(el('div', 'rk num', String(i + 1)), ava(who(it.id, it.name)), nm, v, it.tag === 'VIP' || it.tag === 'has' ? tagVip(it.tag === 'has') : el('div', 'tag' + (it.vip ? ' vip' : ''), it.tag || '')); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProfile(it.id); }); return open(r, it.id);
   }
   const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthOnly = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }), asMonth = (m) => new Date(m + '-15T12:00:00Z');
   const daysLeft = () => { const g = osloParts(new Date()); return new Date(Date.UTC(+g('year'), +g('month'), 0)).getUTCDate() - +g('day'); };
   function renderRace() {
     const left = daysLeft(), rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows'), M = D.monthly;
-    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = '';
+    $('race-has').hidden = true; $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = '';
     if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(el('div', 'empty', 'Couldn’t load this right now.')); return; }
-    if (!M.length) { rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.')); champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
-    const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth()), out = [];
-    M.slice(0, 8).forEach((m, i) => { if (i === 5) { const c = el('div', 'cut num'), t = el('span'); t.append(nf.format(+M[4].xp - +m.xp + 1) + ' XP away from ', vip()); c.appendChild(t); out.push(c); }; out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: i < 5 ? 'VIP' : '', vip: true }, i, i >= 5 ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out);
-    if (me) { const at = M.findIndex((m) => m.twitch_id === me.id); if (at >= 5) mine.append('You are ', el('b', null, '#' + (at + 1)), '. ' + nf.format(+M[4].xp - +M[at].xp + 1) + ' XP more and you’re in the top 5.'); else if (at >= 0) mine.append('You are ', el('b', null, '#' + (at + 1)), '. Keep it up to stay in the top 5!'); else mine.textContent = 'Chat during a stream to join the race.'; }
-    const C = M.filter((m) => +m.chat_xp > 0).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 8); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+    if (!M.length) {
+      const O = D.before || [], name = monthOnly.format(asMonth(monthBefore())), best = O.filter((m) => !isMod(m.twitch_id)).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp)[0] || O[0], S = spots(O);
+      if (!O.length) { rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.')); champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+      rows.replaceChildren(el('p', 'was', 'Everyone starts at 0 in the next stream. ' + name + ' ended like this:'), ...O.slice(0, Math.max(5, S.last + 1)).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: spotTag(S, m), vip: true }, i, ''))); $('race-has').hidden = !O.slice(0, Math.max(5, S.last + 1)).some((m) => hasVip(m.twitch_id));
+      const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, best.display_name), el('small', 'num', nf.format(+best.chat_xp) + ' XP in ' + name)); c.append(ava(who(best.twitch_id), 's56'), t, icon('crown')); champ.replaceChildren(el('p', 'was', D.fame.some((f) => f.month === monthBefore()) ? 'The latest winner:' : 'Gets crowned in the next stream:'), open(c, best.twitch_id)); return;
+    }
+    const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth()), out = [], S = spots(M);
+    M.slice(0, Math.max(8, S.last + 3)).forEach((m, i) => { const gone = S.full && i > S.last; if (S.full && i === S.last + 1) { const c = el('div', 'cut num'), t = el('span'); t.append(nf.format(S.cut - +m.xp + 1) + ' XP away from ', vip()); c.appendChild(t); out.push(c); }; out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: spotTag(S, m), vip: true }, i, gone ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out); $('race-has').hidden = !M.slice(0, Math.max(8, S.last + 3)).some((m) => hasVip(m.twitch_id));
+    if (me) { const at = M.findIndex((m) => m.twitch_id === me.id); if (at < 0) mine.textContent = 'Chat during a stream to join the race.'; else { mine.append('You are ', el('b', null, '#' + (at + 1)), S.won(M[at]) ? ', in a ' : hasVip(me.id) ? '. You have ' : S.full && !isMod(me.id) ? '. ' + nf.format(S.cut - +M[at].xp + 1) + ' XP more for ' : '.'); if (!isMod(me.id)) mine.append(vip(), S.won(M[at]) ? ' spot. Keep it up!' : hasVip(me.id) ? ' already, and you keep it.' : '.'); } }
+    const C = M.filter((m) => +m.chat_xp > 0 && !isMod(m.twitch_id)).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 8); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
     const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', nf.format(+C[0].chat_xp) + ' XP, ' + (C[1] ? nf.format(+C[0].chat_xp - +C[1].chat_xp) + ' ahead' : 'leading'))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown'));
     const rest = el('div', 'rows'); rest.append(...C.slice(1).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.chat_xp }, i + 1))); champ.replaceChildren(open(c, C[0].twitch_id), rest);
   }
@@ -1070,7 +1083,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
       if (b.name && b.first) { const f = el('button', 'finder'); f.type = 'button'; f.append(ava(who(b.first.id, b.first.name), 's20'), el('span', null, got && b.first.id === p.twitch_id ? 'You found it first' : 'First: ' + b.first.name)); o.append(open(f, b.first.id), el('span', 'num', got ? 'You have it' : n1((b.who || []).length, 'person', 'people'))); if (got) o.lastChild.className = 'yes'; } else o.append(el('span', null, 'No one has found it')); c.appendChild(o); return c; }));
   }
   function renderFame() {
-    const box = $('fame-grid'); if (!D.fame.length) { const g = osloParts(new Date()); box.replaceChildren(el('div', 'empty', 'The first winners are crowned on ' + dayFmt.format(new Date(Date.UTC(+g('year'), +g('month'), 1))) + '.')); return; }
+    const box = $('fame-grid'); if (!D.fame.length) { const g = osloParts(new Date()); if (!D.monthly.length && (D.before || []).length) { box.replaceChildren(el('div', 'empty', 'The winners of ' + monthOnly.format(asMonth(monthBefore())) + ' are crowned in the next stream.')); return; } box.replaceChildren(el('div', 'empty', 'The first winners are crowned on ' + dayFmt.format(new Date(Date.UTC(+g('year'), +g('month'), 1))) + '.')); return; }
     box.replaceChildren(...[...new Set(D.fame.map((f) => f.month))].map((m) => { const card = el('div', 'card fame-card'), ch = D.fame.find((f) => f.month === m && f.award === 'champion'), v = D.fame.filter((f) => f.month === m && f.award === 'vip').sort((a, b) => a.rank - b.rank); card.appendChild(el('h3', null, monthLong.format(asMonth(m))));
       if (ch) { card.appendChild(trophy(ch.display_name, m)); const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, ch.display_name), el('small', null, 'Chatter of the Month')); c.append(ava(who(ch.twitch_id, ch.display_name), 's40'), t, icon('crown')); card.appendChild(open(c, ch.twitch_id)); }
       if (v.length) { const fs = el('div', 'faces'); v.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); const h = el('p', 'mini-h'); h.append(vip(), ' in ' + monthOnly.format(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 15)))); h.style.marginTop = '14px'; card.append(h, fs); } return card; }));
@@ -1089,7 +1102,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     const miss = BADGES.filter((b) => !has(b, p) && !over(b)).sort((a, b) => b.v(p) / b.goal - a.v(p) / a.goal), got = BADGES.filter((b) => has(b, p));
     if (opts.mine) {
       const nx = el('div', 'next'), box = (title, sub, pct) => { const d = el('div', 'nx'); const b = el('b'); b.append(...[].concat(title)); d.append(b, el('span', 'num', sub), bar(pct)); nx.appendChild(d); }, up = RANKS[r + 1]; if (up) box(up.n, nf.format(xpFor(up.lv) - tot) + ' XP to go', (tot - xpFor(RANKS[r].lv)) / (xpFor(up.lv) - xpFor(RANKS[r].lv)) * 100);
-      const at = D.monthly.findIndex((m) => m.twitch_id === p.twitch_id); if (at >= 5) box([vip(), ' next month'], nf.format(+D.monthly[4].xp - +D.monthly[at].xp + 1) + ' XP to the top 5', +D.monthly[at].xp / +D.monthly[4].xp * 100); miss.slice(0, 3 - nx.children.length).forEach((b) => box(b.n, nf.format(b.v(p)) + ' of ' + nf.format(b.goal), b.v(p) / b.goal * 100)); const w = el('div', 'sect'); w.append(el('p', 'mini-h', 'Next up for you'), nx); B.appendChild(w);
+      const S = spots(D.monthly), at = D.monthly.findIndex((m) => m.twitch_id === p.twitch_id); if (S.full && at > S.last && !hasVip(p.twitch_id) && !isMod(p.twitch_id)) box([vip(), ' next month'], nf.format(S.cut - +D.monthly[at].xp + 1) + ' XP to go', +D.monthly[at].xp / S.cut * 100); miss.slice(0, 3 - nx.children.length).forEach((b) => box(b.n, nf.format(b.v(p)) + ' of ' + nf.format(b.goal), b.v(p) / b.goal * 100)); const w = el('div', 'sect'); w.append(el('p', 'mini-h', 'Next up for you'), nx); B.appendChild(w);
     }
     const max = Math.max(...xs.map((x) => x.xp), 1), hc = el('div', 'hcol'); xs.forEach((x) => { const i = el('i', x.a ? '' : 'no'); i.style.setProperty('--h', x.xp / max * 100 + '%'); hint(i, dayFmt.format(new Date(x.s.started_at)) + ': ' + (x.a ? nf.format(x.xp) + ' XP' : 'not there')); hc.appendChild(i); }); for (let k = xs.length; k < 20; k++) hc.appendChild(el('i', 'non'));
     const h = el('div', 'sect chart'); h.append(el('p', 'mini-h', 'XP per stream'), hc); B.appendChild(h);
@@ -1115,8 +1128,8 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
     $('race-rows').replaceChildren(...many(8, 37)); $('champ-rows').replaceChildren(sk(94), ...many(7, 37)); $('board').replaceChildren(...many(10, 37)); $('board-sub').textContent = '\u00a0'; $('feed').replaceChildren(...many(8, 48)); $('rank-grid').replaceChildren(...many(10, 246, 'box')); $('badge-grid').replaceChildren(...many(innerWidth <= 760 ? 4 : 12, 184, 'box')); $('fame-grid').replaceChildren(sk(68, 'box w4'));
   }
   if (fromLastTime()) { renderAuth(); renderHero(); lists(); } else skeleton();
-  finishLogin().then(() => { renderAuth(); renderHero(); return Promise.all([load(), loadSecrets(), loadChannel()]); }).then(() => { render(); if (PREVIEW) preview(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } });
-  setInterval(() => { if (document.hidden) return; Promise.all([load(), loadSecrets(), loadChannel()]).then(() => { visit(); if (me || liveNow()) renderHero(); lists(); }); }, 60000);
+  finishLogin().then(() => { renderAuth(); renderHero(); return Promise.all([load(), loadSecrets(), loadChannel(), loadVips()]); }).then(() => { render(); if (PREVIEW) preview(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } });
+  setInterval(() => { if (document.hidden) return; Promise.all([load(), loadSecrets(), loadChannel(), loadVips()]).then(() => { visit(); if (me || liveNow()) renderHero(); lists(); }); }, 60000);
 
   function preview() {                                                    // only when the file is opened from a folder
     const b = el('div'); b.id = 'pv'; const s = el('select'); s.setAttribute('aria-label', 'See it as'); s.appendChild(new Option('logged out', '')); D.profiles.forEach((p) => s.appendChild(new Option(p.display_name, p.twitch_id))); s.value = me ? me.id : '';
