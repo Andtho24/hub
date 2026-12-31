@@ -2,7 +2,7 @@
    It takes the page's own colours, sits in its own box so nothing on the page changes, and says when he's live. */
 (() => {
   if (window.andthoBar) return; window.andthoBar = true;
-  const HOME = '/hub/home/', PAGES = [['Andtho_', HOME], ['HUB', '/hub/'], ['Stats', '/Stats/'], ['Games', '/Andtho/']], path = location.pathname.replace(/index\.html$/, '').toLowerCase();
+  const HOME = '/', PAGES = [['Andtho_', HOME], ['HUB', '/hub/'], ['Stats', '/Stats/'], ['Games', '/Andtho/']], path = location.pathname.replace(/index\.html$/, '').toLowerCase();
   const at = path === '/' || path.startsWith('/hub/home/') ? 'Andtho_' : path.startsWith('/hub/') ? 'HUB' : path.startsWith('/stats/') ? 'Stats' : path.startsWith('/andtho/') ? 'Games' : '';
   const IC = { Twitch: ['https://www.twitch.tv/andtho_', '<path d="M4.3 1 2.5 5.500v15.300h5.300V23h3l2.700-2.200h4.200l5.300-5.300V1zm16.900 13.300-3.300 3.300h-5.300L9.800 20v-2.400H5.400V2.800h15.800zM18 6.700v5.500h-1.900V6.700zm-5.100 0v5.500H11V6.700z"/>'],
     YouTube: ['https://www.youtube.com/@andthoo', '<path d="M22.500 7.200a2.800 2.800 0 0 0-2-2C18.800 4.700 12 4.700 12 4.700s-6.800 0-8.500.5a2.800 2.800 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 4.800 2.800 2.800 0 0 0 2 2c1.700.5 8.500.5 8.500.5s6.800 0 8.500-.5a2.800 2.800 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-4.800zM9.800 15.200V8.800l5.600 3.200z"/>'],
