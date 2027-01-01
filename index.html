@@ -347,7 +347,7 @@
   <section class="block wrap" id="race">
     <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top <span data-spots>3</span> in the race get <i data-vip></i> next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
     <div class="g-main">
-      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">For everyone without it</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><div id="race-won"></div></div>
+      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub" id="race-for">For next month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><div id="race-won"></div></div>
       <div class="card"><div class="card-h"><h3>Chatter of the Month</h3><span class="sub">For everyone</span></div><div id="champ-rows"></div></div>
     </div>
   </section>
@@ -1011,7 +1011,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
   const daysLeft = () => { const g = osloParts(new Date()); return new Date(Date.UTC(+g('year'), +g('month'), 0)).getUTCDate() - +g('day'); };
   function renderRace() {
     const left = daysLeft(), rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows'), M = D.monthly;
-    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = ''; $('race-won').replaceChildren();
+    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; { const [y, m] = osloMonth().split('-').map(Number); $('race-for').textContent = 'For ' + monthOnly.format(new Date(Date.UTC(y, m, 15))); } $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = ''; $('race-won').replaceChildren();
     if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn\u2019t load the race right now.')); champ.replaceChildren(el('div', 'empty', 'Couldn\u2019t load this right now.')); return; }
     /* two lists: the VIP race is for the ones who can win it (not mods, and not people who have VIP from the streamer), Chatter of the Month is for everyone */
     const canWin = (L) => L.filter((m) => !hasVip(m.twitch_id) && !isMod(m.twitch_id)), row = (m, i, o, mv) => personRow(Object.assign({ id: m.twitch_id, name: m.display_name, val: +m.xp }, o), i, o && o.out ? ' out' : '', mv && mv[m.twitch_id]), items = (L) => L.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, sup: m.sup })), n = D.spots || 3;
