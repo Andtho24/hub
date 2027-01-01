@@ -314,6 +314,8 @@
     .block { padding-top: 20px; padding-bottom: 20px; } #feed > :nth-child(n+4), #champ-rows .row:nth-child(n+4) { display: none; } .sec-h { margin-bottom: 14px; }
   }
   .was { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+  .lastwon { margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--border); } .lastwon .mini-h { margin: 0 0 10px; } .won-row + .mini-h { margin-top: 18px; } .won-row { display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; padding: 0; background: none; border: 0; } .won-row b { display: block; font-weight: 650; } .won-row small { color: var(--muted); font-size: 13px; }
+  [data-spots] { display: inline !important; margin: 0 !important; font: inherit !important; color: inherit !important; }
 </style>
 </head>
 <body>
@@ -332,7 +334,7 @@
       <div id="hero-main"></div>
       <aside class="side"><div class="card goal reveal" id="goal" aria-live="polite"><div class="empty">Loading the community goal...</div></div><div class="card" id="rivals" hidden></div></aside>
     </section>
-    <div class="wrap"><ol class="quick" id="quick" hidden><li><b>Chat</b><span>10 XP for every 10 minutes you chat while the stream is live</span></li><li><b>Come back</b><span>15 XP for showing up, more when you do it several streams in a row</span></li><li><b>Level up</b><span>New ranks and badges, and 5 new people get VIP every month</span></li></ol></div>
+    <div class="wrap"><ol class="quick" id="quick" hidden><li><b>Chat</b><span>10 XP for every 10 minutes you chat while the stream is live</span></li><li><b>Come back</b><span>15 XP for showing up, more when you do it several streams in a row</span></li><li><b>Level up</b><span>New ranks and badges, and <span data-spots>3</span> new people get VIP every month</span></li></ol></div>
     <div class="wrap"><div class="band" id="band" aria-label="The community in numbers"></div></div>
   </div>
 
@@ -343,10 +345,10 @@
   </section>
 
   <section class="block wrap" id="race">
-    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The first 5 without <i data-vip></i> get it next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
+    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The first <span data-spots>3</span> without <i data-vip></i> get it next month. Number one gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
     <div class="g-main">
-      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">All XP this month</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><p class="note vip-note" id="race-has" hidden><span class="badge-t has"><i data-vip></i></span>Has it already and keeps it. The spot goes to the next one.</p></div>
-      <div class="card"><div class="card-h"><h3>Chatter of the Month</h3><span class="sub">Only XP from chatting</span></div><div id="champ-rows"></div></div>
+      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">Only XP from chatting</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><p class="note vip-note" id="race-has" hidden><span class="badge-t has"><i data-vip></i></span>Has it already and keeps it. The spot goes to the next one.</p></div>
+      <div class="card"><div class="card-h"><h3>Chatter of the Month</h3></div><div id="champ-rows"></div></div>
     </div>
   </section>
 
@@ -380,11 +382,11 @@
     <div class="steps">
       <div class="step"><b>10 XP</b><span>for every 10 minutes you chat during a stream.</span></div>
       <div class="step"><b>+5 XP</b><span>to both of you when you reply to someone or @ them.</span></div>
-      <div class="step"><b>15 XP</b><span>for showing up, plus a streak bonus for streams in a row.</span></div>
+      <div class="step"><b>15 XP</b><span>for showing up, plus a streak bonus for streams in a row. You can miss one and keep it.</span></div>
       <div class="step"><b>Levels</b><span>Level 2 at 100 XP, 3 at 300, 4 at 600. Level 100 takes years. They never go down.</span></div>
       <div class="step sup"><b>50 XP</b><span>for your own sub or resub (Tier 2: 75, Tier 3: 100), and +10% XP from chatting.</span></div>
       <div class="step sup"><b>25 XP</b><span>for each sub you gift. 5 XP per 100 Bits or per $1 tipped.</span></div>
-      <div class="step sup"><b>Max 300</b><span>XP a month from support. The rest is earned by showing up and chatting.</span></div>
+      <div class="step sup"><b>Max 300</b><span>XP a month from support. It gives levels, but no place in the monthly race.</span></div>
       <div class="step prize"><b>Monthly</b><span>The first 5 without <i data-vip></i> get it. The Chatter of the Month gets a gifted sub.</span></div>
     </div>
     <div class="cmds"><span><code>!xp</code> your level in chat</span><span><code>!rank</code> your place in the race</span><span><code>!goal</code> the community goal</span><span><code>!hideme</code> hide yourself here and on stream</span><span><code>!showme</code> show yourself again</span></div>
@@ -586,8 +588,10 @@
       return (s.length ? page(0).catch(() => []) : Promise.resolve([])).then((rows) => { D.stale = false; take(A, rows); if (!PREVIEW) try { localStorage.setItem(KEEP, JSON.stringify({ v: 1, at: Date.now(), month: osloMonth(), A, rows })); } catch (e) {} });
     }).catch((e) => { console.error(e); D.error = !D.ok; });
   }
+  /* The race is what people chat for: since January 2027 subs, gifts, Bits and tips give levels, but no place here. sup = that part. */
+  const race = (L) => (L || []).map((x) => Object.assign({}, x, { sup: +x.xp - +x.chat_xp, xp: +x.chat_xp })).filter((x) => x.xp > 0).sort((a, b) => b.xp - a.xp || b.sup - a.sup || String(a.display_name).localeCompare(String(b.display_name)));
   function take([p, m, g, u, first, s, f, old], rows) {
-    Object.assign(D, { before: old || [], ok: true, error: false, profiles: p, monthly: m, goals: g, ups: u, sessions: s, fame: (PREVIEW && window.FAME_DEMO) || f }); D.by = new Map(p.map((x) => [x.twitch_id, x])); D.name = new Map(p.map((x) => [x.display_name, x])); D.firsts = {};
+    Object.assign(D, { before: monthBefore() >= '2027-01' ? race(old) : old || [], ok: true, error: false, profiles: p, monthly: race(m), goals: g, ups: u, sessions: s, fame: (PREVIEW && window.FAME_DEMO) || f }); D.by = new Map(p.map((x) => [x.twitch_id, x])); D.name = new Map(p.map((x) => [x.display_name, x])); D.firsts = {};
     first.forEach((x) => { if (!D.firsts[x.level]) D.firsts[x.level] = x; }); D.att = {}; rows.filter((r) => D.by.has(r.twitch_id)).forEach((r) => { (D.att[r.seq] = D.att[r.seq] || []).push(Object.assign(r, { xp: +r.xp || 0 })); });
     const n = D.sessions[0]; D.last = null; if (n) { const xp = {}; (D.att[n.seq] || []).forEach((r) => { xp[r.twitch_id] = r.xp; }); D.last = { seq: n.seq, xp, month: osloMonth(new Date(n.started_at)) }; }
   }
@@ -609,7 +613,7 @@
   function moves(items, sameMonth) {
     const out = {};
     if (!D.last || !sameMonth) return out;
-    const prev = items.map((it) => ({ id: it.id, name: it.name, val: it.val - (D.last.xp[it.id] || 0) }))
+    const prev = items.map((it) => ({ id: it.id, name: it.name, val: it.val - ((x, sup) => x >= sup ? x - sup : x)(D.last.xp[it.id] || 0, it.sup || 0) }))
       .filter((x) => x.val > 0).sort((a, b) => b.val - a.val || String(a.name).localeCompare(String(b.name)));
     const before = {}; prev.forEach((x, i) => { before[x.id] = i; });
     items.forEach((it, i) => {
@@ -746,8 +750,8 @@
   }
   /* Follow: the way back when the stream is off, with a countdown to what the next round number brings (channel.json, from the streamer's PC). */
   /* Who has VIP already (vips.json, from the streamer's PC). They keep it and their place in the race; the spot goes to the next one. Mods can't have VIP. */
-  const loadVips = () => (PREVIEW ? Promise.resolve(window.VIPS_DEMO) : fetch('vips.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { if (!d) return; D.has = new Set(d.vip || []); D.mods = new Set(d.mod || []); if (!PREVIEW) try { localStorage.setItem('hub-vips', JSON.stringify(d)); } catch (e) {} }).catch(() => {});
-  const hasVip = (id) => !!D.has && D.has.has(id), isMod = (id) => !!D.mods && D.mods.has(id), spots = (M) => { const free = M.filter((m) => !hasVip(m.twitch_id) && !isMod(m.twitch_id)).slice(0, 5), ids = new Set(free.map((m) => m.twitch_id)), last = free.length ? M.indexOf(free[free.length - 1]) : -1; return { ids, last, full: free.length === 5, cut: free.length ? +free[free.length - 1].xp : 0, won: (m) => ids.has(m.twitch_id) }; };
+  const loadVips = () => (PREVIEW ? Promise.resolve(window.VIPS_DEMO) : fetch('vips.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { if (!d) return; D.has = new Set(d.vip || []); D.mods = new Set(d.mod || []); D.spots = d.spots || 3; document.querySelectorAll('[data-spots]').forEach((e) => { e.textContent = D.spots; }); if (!PREVIEW) try { localStorage.setItem('hub-vips', JSON.stringify(d)); } catch (e) {} }).catch(() => {});
+  const hasVip = (id) => !!D.has && D.has.has(id), isMod = (id) => !!D.mods && D.mods.has(id), spots = (M) => { const free = M.filter((m) => !hasVip(m.twitch_id) && !isMod(m.twitch_id)).slice(0, D.spots || 3), ids = new Set(free.map((m) => m.twitch_id)), last = free.length ? M.indexOf(free[free.length - 1]) : -1; return { ids, last, full: free.length === (D.spots || 3), cut: free.length ? +free[free.length - 1].xp : 0, won: (m) => ids.has(m.twitch_id) }; };
   const spotTag = (S, m) => S.won(m) ? 'VIP' : hasVip(m.twitch_id) ? 'has' : '';
   const loadChannel = () => (PREVIEW ? Promise.resolve(window.CHANNEL_DEMO) : fetch('channel.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { D.channel = d && +d.followers > 0 ? d : null; }).catch(() => {});
   const toGo = () => { const c = D.channel; return c && +c.goal > +c.followers ? { left: c.goal - c.followers, n: +c.followers, goal: +c.goal, what: String(c.reward || '').trim() } : null; };
@@ -1016,12 +1020,15 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
       rows.replaceChildren(el('p', 'was', 'Everyone starts at 0 in the next stream. ' + name + ' ended like this:'), ...O.slice(0, Math.max(5, S.last + 1)).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: spotTag(S, m), vip: true }, i, ''))); $('race-has').hidden = !O.slice(0, Math.max(5, S.last + 1)).some((m) => hasVip(m.twitch_id));
       const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, best.display_name), el('small', 'num', nf.format(+best.chat_xp) + ' XP in ' + name)); c.append(ava(who(best.twitch_id), 's56'), t, icon('crown')); champ.replaceChildren(el('p', 'was', D.fame.some((f) => f.month === monthBefore()) ? 'The latest winner:' : 'Gets crowned in the next stream:'), open(c, best.twitch_id)); return;
     }
-    const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp })), D.last && D.last.month === osloMonth()), out = [], S = spots(M);
+    const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, sup: m.sup })), D.last && D.last.month === osloMonth()), out = [], S = spots(M);
     M.slice(0, Math.max(8, S.last + 3)).forEach((m, i) => { const gone = S.full && i > S.last; if (S.full && i === S.last + 1) { const c = el('div', 'cut num'), t = el('span'); t.append(nf.format(S.cut - +m.xp + 1) + ' XP away from ', vip()); c.appendChild(t); out.push(c); }; out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: spotTag(S, m), vip: true }, i, gone ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out); $('race-has').hidden = !M.slice(0, Math.max(8, S.last + 3)).some((m) => hasVip(m.twitch_id));
     if (me) { const at = M.findIndex((m) => m.twitch_id === me.id); if (at < 0) mine.textContent = 'Chat during a stream to join the race.'; else { mine.append('You are ', el('b', null, '#' + (at + 1)), S.won(M[at]) ? ', in a ' : hasVip(me.id) ? '. You have ' : S.full && !isMod(me.id) ? '. ' + nf.format(S.cut - +M[at].xp + 1) + ' XP more for ' : '.'); if (!isMod(me.id)) mine.append(vip(), S.won(M[at]) ? ' spot. Keep it up!' : hasVip(me.id) ? ' already, and you keep it.' : '.'); } }
-    const C = M.filter((m) => +m.chat_xp > 0 && !isMod(m.twitch_id)).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp).slice(0, 8); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
-    const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', nf.format(+C[0].chat_xp) + ' XP, ' + (C[1] ? nf.format(+C[0].chat_xp - +C[1].chat_xp) + ' ahead' : 'leading'))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown'));
-    const rest = el('div', 'rows'); rest.append(...C.slice(1).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.chat_xp }, i + 1))); champ.replaceChildren(open(c, C[0].twitch_id), rest);
+    const C = M.filter((m) => !isMod(m.twitch_id)); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+    const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', 'Leads with ' + nf.format(+C[0].xp) + ' XP' + (C[1] ? ', ' + nf.format(+C[0].xp - +C[1].xp) + ' ahead' : ''))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown')); champ.replaceChildren(open(c, C[0].twitch_id));
+    /* the latest winners: who was crowned, and the new VIPs (the ones who had it already aren't new) */
+    const W = D.fame.filter((f) => f.month === monthBefore()), won = W.find((f) => f.award === 'champion'), fresh = W.filter((f) => f.award === 'vip' && !hasVip(f.twitch_id)).sort((a, b) => a.rank - b.rank); if (!W.length) return;
+    const box = el('div', 'lastwon'), h = el('p', 'mini-h', 'Won in ' + monthOnly.format(asMonth(monthBefore()))); box.append(h); if (won) { const r = el('button', 'won-row'), d = el('div'); r.type = 'button'; d.append(el('b', null, won.display_name), el('small', null, 'Chatter of the Month')); r.append(ava(who(won.twitch_id, won.display_name), 's40'), d); box.append(open(r, won.twitch_id)); }
+    if (fresh.length) { const n = el('p', 'mini-h'), fs = el('div', 'faces'); n.append(vip(), ' until the end of ' + monthOnly.format(asMonth(osloMonth()))); fresh.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); box.append(n, fs); } champ.append(box);
   }
   const BOARDS = [['all', 'Overall'], ['month', 'Monthly'], ['streak', 'Streaks']]; let board = 'all', boardAll = false;
   BOARDS.forEach(([k, l]) => { const b = el('button', null, l); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { board = k; boardAll = false; renderBoard(); }); $('seg').appendChild(b); });
@@ -1029,7 +1036,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
   function renderBoard() {
     $('seg').querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.k === board); b.setAttribute('aria-selected', b.dataset.k === board); });
     const box = $('board'), more = $('board-more'), sub = $('board-sub'), q = $('find').value.trim().toLowerCase(); let items; if (D.error) { box.replaceChildren(el('div', 'empty', 'Couldn’t load the leaderboard right now.')); more.hidden = true; return; }
-    if (board === 'month') { sub.textContent = 'XP in ' + monthOnly.format(asMonth(osloMonth())) + '. Starts over every month.'; items = D.monthly.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: byId(m.twitch_id) ? 'Lv ' + byId(m.twitch_id).level : '' })); }
+    if (board === 'month') { sub.textContent = 'XP from chatting in ' + monthOnly.format(asMonth(osloMonth())) + '. Starts over every month.'; items = D.monthly.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, sup: m.sup, tag: byId(m.twitch_id) ? 'Lv ' + byId(m.twitch_id).level : '' })); }
     else if (board === 'streak') { sub.textContent = 'Streams in a row right now.'; items = D.profiles.filter((p) => +p.streak > 0).sort((a, b) => b.streak - a.streak || b.best_streak - a.best_streak || b.total_xp - a.total_xp).map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.streak, unit: 'in a row', tag: 'best ' + p.best_streak })); }
     else { sub.textContent = 'Everyone by total XP. The arrows show the change since the last stream.'; items = D.profiles.map((p) => ({ id: p.twitch_id, name: p.display_name, val: +p.total_xp, tag: 'Lv ' + p.level })); }
     const mv = board === 'streak' ? {} : moves(items, board === 'all' || (D.last && D.last.month === osloMonth())); let list = items.map((it, i) => [it, i]); if (q) list = list.filter(([it]) => it.name.toLowerCase().includes(q));
