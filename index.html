@@ -299,7 +299,7 @@
     .goal-foot .opt { display: none; } .goal-foot span { white-space: nowrap; }
     .next { display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 0 18px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 18px; } .next::-webkit-scrollbar, .ranks::-webkit-scrollbar { display: none; } .nx { flex: 0 0 148px; scroll-snap-align: start; }
     .ranks { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; } .rank, .ranks .sk { flex: 0 0 168px; scroll-snap-align: start; }
-    #champ-rows .row:nth-child(n+5) { display: none; } .block { padding-top: 26px; padding-bottom: 26px; }
+    #champ-rows .row:nth-child(n+5):not(.me) { display: none; } .block { padding-top: 26px; padding-bottom: 26px; }
   }
   @media (max-width: 760px) { .wrap.hero:not(.in) { padding-top: 28px; padding-bottom: 28px; } .fol { gap: 12px; padding: 13px 13px 13px 15px; } }
 
@@ -311,10 +311,10 @@
     .quick { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); } .quick li { border: 0; border-radius: 0; background: none; padding: 13px 16px 13px 56px; } .quick li + li { border-top: 1px solid var(--border); } .quick li::before { left: 15px; top: 14px; }
     .badges { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; } .badges::-webkit-scrollbar { display: none; } .badge, .badges .sk { flex: 0 0 176px; scroll-snap-align: start; } #badge-more { display: none; }
     .steps { gap: 0; } .step { padding: 16px 16px 15px; }
-    .block { padding-top: 20px; padding-bottom: 20px; } #feed > :nth-child(n+4), #champ-rows .row:nth-child(n+4) { display: none; } .sec-h { margin-bottom: 14px; }
+    .block { padding-top: 20px; padding-bottom: 20px; } #feed > :nth-child(n+4), #champ-rows .row:nth-child(n+4):not(.me) { display: none; } .sec-h { margin-bottom: 14px; }
   }
   .was { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
-  .lastwon { margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--border); } .lastwon .mini-h { margin: 0 0 10px; } .won-row + .mini-h { margin-top: 18px; } .won-row { display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; padding: 0; background: none; border: 0; } .won-row b { display: block; font-weight: 650; } .won-row small { color: var(--muted); font-size: 13px; }
+  .lastwon { margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--border); } .lastwon .mini-h { margin: 0 0 10px; } #race-won { margin-top: auto; } .won-row { display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; padding: 0; background: none; border: 0; } .won-row b { display: block; font-weight: 650; } .won-row small { color: var(--muted); font-size: 13px; }
   [data-spots] { display: inline !important; margin: 0 !important; font: inherit !important; color: inherit !important; }
 </style>
 </head>
@@ -345,10 +345,10 @@
   </section>
 
   <section class="block wrap" id="race">
-    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The first <span data-spots>3</span> without <i data-vip></i> get it next month. Number one gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
+    <div class="sec-h"><div><h2 id="race-title">Monthly Race</h2><p>The top <span data-spots>3</span> in the race get <i data-vip></i> next month. The Chatter of the Month gets a gifted sub.</p></div><span class="pill gold" id="race-left"></span></div>
     <div class="g-main">
-      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">Only XP from chatting</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><p class="note vip-note" id="race-has" hidden><span class="badge-t has"><i data-vip></i></span>Has it already and keeps it. The spot goes to the next one.</p></div>
-      <div class="card"><div class="card-h"><h3>Chatter of the Month</h3></div><div id="champ-rows"></div></div>
+      <div class="card"><div class="card-h"><h3><i data-vip></i> Race</h3><span class="sub">For everyone without it</span></div><div class="rows" id="race-rows"></div><p class="note" id="race-mine"></p><div id="race-won"></div></div>
+      <div class="card"><div class="card-h"><h3>Chatter of the Month</h3><span class="sub">For everyone</span></div><div id="champ-rows"></div></div>
     </div>
   </section>
 
@@ -752,7 +752,6 @@
   /* Who has VIP already (vips.json, from the streamer's PC). They keep it and their place in the race; the spot goes to the next one. Mods can't have VIP. */
   const loadVips = () => (PREVIEW ? Promise.resolve(window.VIPS_DEMO) : fetch('vips.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { if (!d) return; D.has = new Set(d.vip || []); D.mods = new Set(d.mod || []); D.spots = d.spots || 3; document.querySelectorAll('[data-spots]').forEach((e) => { e.textContent = D.spots; }); if (!PREVIEW) try { localStorage.setItem('hub-vips', JSON.stringify(d)); } catch (e) {} }).catch(() => {});
   const hasVip = (id) => !!D.has && D.has.has(id), isMod = (id) => !!D.mods && D.mods.has(id), spots = (M) => { const free = M.filter((m) => !hasVip(m.twitch_id) && !isMod(m.twitch_id)).slice(0, D.spots || 3), ids = new Set(free.map((m) => m.twitch_id)), last = free.length ? M.indexOf(free[free.length - 1]) : -1; return { ids, last, full: free.length === (D.spots || 3), cut: free.length ? +free[free.length - 1].xp : 0, won: (m) => ids.has(m.twitch_id) }; };
-  const spotTag = (S, m) => S.won(m) ? 'VIP' : hasVip(m.twitch_id) ? 'has' : '';
   const loadChannel = () => (PREVIEW ? Promise.resolve(window.CHANNEL_DEMO) : fetch('channel.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)).then((d) => { D.channel = d && +d.followers > 0 ? d : null; }).catch(() => {});
   const toGo = () => { const c = D.channel; return c && +c.goal > +c.followers ? { left: c.goal - c.followers, n: +c.followers, goal: +c.goal, what: String(c.reward || '').trim() } : null; };
   const goText = (g) => [[nf.format(g.left)], ' more ' + (g.left === 1 ? 'follower' : 'followers') + (g.what ? ' until ' + g.what : ' to ' + nf.format(g.goal))];
@@ -1012,23 +1011,27 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec2 p=(u-.5)*vec2(1.,1.4);vec4 ink=texture(
   const daysLeft = () => { const g = osloParts(new Date()); return new Date(Date.UTC(+g('year'), +g('month'), 0)).getUTCDate() - +g('day'); };
   function renderRace() {
     const left = daysLeft(), rows = $('race-rows'), mine = $('race-mine'), champ = $('champ-rows'), M = D.monthly;
-    $('race-has').hidden = true; $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = '';
-    if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn’t load the race right now.')); champ.replaceChildren(el('div', 'empty', 'Couldn’t load this right now.')); return; }
+    $('race-title').textContent = monthOnly.format(asMonth(osloMonth())) + ' Race'; $('race-left').textContent = left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'Last day'; mine.textContent = ''; $('race-won').replaceChildren();
+    if (D.error) { rows.replaceChildren(el('div', 'empty', 'Couldn\u2019t load the race right now.')); champ.replaceChildren(el('div', 'empty', 'Couldn\u2019t load this right now.')); return; }
+    /* two lists: the VIP race is for the ones who can win it (not mods, and not people who have VIP from the streamer), Chatter of the Month is for everyone */
+    const canWin = (L) => L.filter((m) => !hasVip(m.twitch_id) && !isMod(m.twitch_id)), row = (m, i, o, mv) => personRow(Object.assign({ id: m.twitch_id, name: m.display_name, val: +m.xp }, o), i, o && o.out ? ' out' : '', mv && mv[m.twitch_id]), items = (L) => L.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, sup: m.sup })), n = D.spots || 3;
     if (!M.length) {
-      const O = D.before || [], name = monthOnly.format(asMonth(monthBefore())), best = O.filter((m) => !isMod(m.twitch_id)).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp)[0] || O[0], S = spots(O);
+      const O = D.before || [], name = monthOnly.format(asMonth(monthBefore())), best = O.filter((m) => !isMod(m.twitch_id)).sort((a, b) => b.chat_xp - a.chat_xp || b.xp - a.xp)[0] || O[0];
       if (!O.length) { rows.replaceChildren(el('div', 'empty', 'No XP this month yet. The race starts with the next stream.')); champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
-      rows.replaceChildren(el('p', 'was', 'Everyone starts at 0 in the next stream. ' + name + ' ended like this:'), ...O.slice(0, Math.max(5, S.last + 1)).map((m, i) => personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: spotTag(S, m), vip: true }, i, ''))); $('race-has').hidden = !O.slice(0, Math.max(5, S.last + 1)).some((m) => hasVip(m.twitch_id));
+      rows.replaceChildren(el('p', 'was', 'Everyone starts at 0 in the next stream. ' + name + ' ended like this:'), ...canWin(O).slice(0, Math.max(5, n)).map((m, i) => row(m, i, { vip: true, tag: i < n ? 'VIP' : '' })));
       const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, best.display_name), el('small', 'num', nf.format(+best.chat_xp) + ' XP in ' + name)); c.append(ava(who(best.twitch_id), 's56'), t, icon('crown')); champ.replaceChildren(el('p', 'was', D.fame.some((f) => f.month === monthBefore()) ? 'The latest winner:' : 'Gets crowned in the next stream:'), open(c, best.twitch_id)); return;
     }
-    const mv = moves(M.map((m) => ({ id: m.twitch_id, name: m.display_name, val: +m.xp, sup: m.sup })), D.last && D.last.month === osloMonth()), out = [], S = spots(M);
-    M.slice(0, Math.max(8, S.last + 3)).forEach((m, i) => { const gone = S.full && i > S.last; if (S.full && i === S.last + 1) { const c = el('div', 'cut num'), t = el('span'); t.append(nf.format(S.cut - +m.xp + 1) + ' XP away from ', vip()); c.appendChild(t); out.push(c); }; out.push(personRow({ id: m.twitch_id, name: m.display_name, val: +m.xp, tag: spotTag(S, m), vip: true }, i, gone ? ' out' : '', mv[m.twitch_id])); }); rows.replaceChildren(...out); $('race-has').hidden = !M.slice(0, Math.max(8, S.last + 3)).some((m) => hasVip(m.twitch_id));
-    if (me) { const at = M.findIndex((m) => m.twitch_id === me.id); if (at < 0) mine.textContent = 'Chat during a stream to join the race.'; else { mine.append('You are ', el('b', null, '#' + (at + 1)), S.won(M[at]) ? ', in a ' : hasVip(me.id) ? '. You have ' : S.full && !isMod(me.id) ? '. ' + nf.format(S.cut - +M[at].xp + 1) + ' XP more for ' : '.'); if (!isMod(me.id)) mine.append(vip(), S.won(M[at]) ? ' spot. Keep it up!' : hasVip(me.id) ? ' already, and you keep it.' : '.'); } }
-    const C = M.filter((m) => !isMod(m.twitch_id)); if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
-    const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', 'Leads with ' + nf.format(+C[0].xp) + ' XP' + (C[1] ? ', ' + nf.format(+C[0].xp - +C[1].xp) + ' ahead' : ''))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown')); champ.replaceChildren(open(c, C[0].twitch_id));
+    const same = D.last && D.last.month === osloMonth(), R = canWin(M), rv = moves(items(R), same), out = [], cut = R.length > n && n ? +R[n - 1].xp : 0;
+    R.slice(0, n + 5).forEach((m, i) => { if (i === n && n) { const c = el('div', 'cut num'), t = el('span'); t.append(nf.format(cut - +m.xp + 1) + ' XP away from ', vip()); c.appendChild(t); out.push(c); } out.push(row(m, i, { vip: true, tag: i < n ? 'VIP' : '', out: i >= n }, rv)); });
+    rows.replaceChildren(...(out.length ? out : [el('div', 'empty', 'No one yet. Chat during a stream to join the race.')]));
+    const C = M.filter((m) => !isMod(m.twitch_id)), mineIn = (L) => me ? L.findIndex((m) => m.twitch_id === me.id) : -1;
+    if (me && hasVip(me.id)) mine.append('You have ', vip(), ' already, and you keep it.'); else if (me && !isMod(me.id)) { const at = mineIn(R); if (at < 0) mine.textContent = 'Chat during a stream to join the race.'; else { mine.append('You are ', el('b', null, '#' + (at + 1))); if (at < n) mine.append(', in a ', vip(), ' spot. Keep it up!'); else mine.append('. ' + nf.format(cut - +R[at].xp + 1) + ' XP more for ', vip(), '.'); } }
+    if (!C.length) { champ.replaceChildren(el('div', 'empty', 'No one yet.')); return; }
+    const c = el('button', 'crown-row'), t = el('div'); c.type = 'button'; t.append(el('b', null, C[0].display_name), el('small', 'num', 'Leads with ' + nf.format(+C[0].xp) + ' XP' + (C[1] ? ', ' + nf.format(+C[0].xp - +C[1].xp) + ' ahead' : ''))); c.append(ava(who(C[0].twitch_id), 's56'), t, icon('crown')); const cv = moves(items(C), same), rest = el('div', 'rows'), at = mineIn(C); rest.append(...C.slice(1, 5).map((m, i) => row(m, i + 1, null, cv))); if (at > 4) rest.append(row(C[at], at, null, cv)); champ.replaceChildren(open(c, C[0].twitch_id), rest);
     /* the latest winners: who was crowned, and the new VIPs (the ones who had it already aren't new) */
     const W = D.fame.filter((f) => f.month === monthBefore()), won = W.find((f) => f.award === 'champion'), fresh = W.filter((f) => f.award === 'vip' && !hasVip(f.twitch_id)).sort((a, b) => a.rank - b.rank); if (!W.length) return;
-    const box = el('div', 'lastwon'), h = el('p', 'mini-h', 'Won in ' + monthOnly.format(asMonth(monthBefore()))); box.append(h); if (won) { const r = el('button', 'won-row'), d = el('div'); r.type = 'button'; d.append(el('b', null, won.display_name), el('small', null, 'Chatter of the Month')); r.append(ava(who(won.twitch_id, won.display_name), 's40'), d); box.append(open(r, won.twitch_id)); }
-    if (fresh.length) { const n = el('p', 'mini-h'), fs = el('div', 'faces'); n.append(vip(), ' until the end of ' + monthOnly.format(asMonth(osloMonth()))); fresh.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); box.append(n, fs); } champ.append(box);
+    if (won) { const box = el('div', 'lastwon'), r = el('button', 'won-row'), d = el('div'); r.type = 'button'; d.append(el('b', null, won.display_name), el('small', null, 'Won in ' + monthOnly.format(asMonth(monthBefore())))); r.append(ava(who(won.twitch_id, won.display_name), 's40'), d); box.append(open(r, won.twitch_id)); champ.append(box); }
+    if (fresh.length) { const box = el('div', 'lastwon'), n = el('p', 'mini-h'), fs = el('div', 'faces'); n.append(vip(), ' until the end of ' + monthOnly.format(asMonth(osloMonth()))); fresh.forEach((x) => fs.appendChild(face(x.twitch_id, x.display_name))); box.append(n, fs); $('race-won').append(box); }
   }
   const BOARDS = [['all', 'Overall'], ['month', 'Monthly'], ['streak', 'Streaks']]; let board = 'all', boardAll = false;
   BOARDS.forEach(([k, l]) => { const b = el('button', null, l); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { board = k; boardAll = false; renderBoard(); }); $('seg').appendChild(b); });
